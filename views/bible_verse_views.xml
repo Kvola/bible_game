@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_bible_verse_tree" model="ir.ui.view">
+        <field name="name">bible.verse.tree</field>
+        <field name="model">bible.verse</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="reference"/>
+                <field name="book_id"/>
+                <field name="chapter"/>
+                <field name="verse"/>
+                <field name="text" widget="text"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_bible_verse_form" model="ir.ui.view">
+        <field name="name">bible.verse.form</field>
+        <field name="model">bible.verse</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="book_id"/>
+                            <field name="chapter"/>
+                            <field name="verse"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="text" widget="text"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_bible_verse_search" model="ir.ui.view">
+        <field name="name">bible.verse.search</field>
+        <field name="model">bible.verse</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="book_id"/>
+                <field name="chapter"/>
+                <field name="verse"/>
+                <field name="text"/>
+                <field name="reference"/>
+                <filter name="old_testament" string="Ancien Testament" domain="[('book_id.testament', '=', 'old')]"/>
+                <filter name="new_testament" string="Nouveau Testament" domain="[('book_id.testament', '=', 'new')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter string="Livre" name="group_book" context="{'group_by': 'book_id'}"/>
+                    <filter string="Chapitre" name="group_chapter" context="{'group_by': 'chapter'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_bible_verse" model="ir.actions.act_window">
+        <field name="name">Versets</field>
+        <field name="res_model">bible.verse</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_bible_verse_search"/>
+        <field name="context">{'search_default_group_book': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun verset trouvé
+            </p>
+            <p>
+                Utilisez l'assistant d'import pour charger la Bible Louis Segond.
+            </p>
+        </field>
+    </record>
+</odoo>

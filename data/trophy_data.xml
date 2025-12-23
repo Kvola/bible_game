@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Trophée Bronze -->
+    <record id="trophy_bronze" model="bible.game.trophy">
+        <field name="name">Trophée Bronze</field>
+        <field name="code">bronze</field>
+        <field name="description">Félicitations ! Vous avez obtenu le trophée Bronze. Continuez à progresser !</field>
+        <field name="min_points">50</field>
+        <field name="icon">fa-trophy</field>
+        <field name="color">#CD7F32</field>
+    </record>
+
+    <!-- Trophée Argent -->
+    <record id="trophy_silver" model="bible.game.trophy">
+        <field name="name">Trophée Argent</field>
+        <field name="code">silver</field>
+        <field name="description">Excellent ! Le trophée Argent récompense votre bonne connaissance de la Bible.</field>
+        <field name="min_points">100</field>
+        <field name="icon">fa-trophy</field>
+        <field name="color">#C0C0C0</field>
+    </record>
+
+    <!-- Trophée Or -->
+    <record id="trophy_gold" model="bible.game.trophy">
+        <field name="name">Trophée Or</field>
+        <field name="code">gold</field>
+        <field name="description">Magnifique ! Le trophée Or témoigne de votre excellente maîtrise des Écritures.</field>
+        <field name="min_points">200</field>
+        <field name="icon">fa-trophy</field>
+        <field name="color">#FFD700</field>
+    </record>
+
+    <!-- Trophée Platine -->
+    <record id="trophy_platinum" model="bible.game.trophy">
+        <field name="name">Trophée Platine</field>
+        <field name="code">platinum</field>
+        <field name="description">Extraordinaire ! Le trophée Platine est réservé aux véritables experts de la Bible !</field>
+        <field name="min_points">500</field>
+        <field name="icon">fa-crown</field>
+        <field name="color">#E5E4E2</field>
+    </record>
+</odoo>

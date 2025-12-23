@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Page d'accueil du jeu -->
+    <template id="game_home" name="Jeu Biblique - Accueil">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="bg-primary text-white py-5">
+                    <div class="container text-center">
+                        <h1 class="display-4">🕊️ Jeu Biblique</h1>
+                        <p class="lead">Testez vos connaissances de la Bible Louis Segond</p>
+                    </div>
+                </section>
+                
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-md-6 text-center mb-4">
+                                <div class="card shadow">
+                                    <div class="card-body">
+                                        <h3>🎮 Rejoindre une partie</h3>
+                                        <p>Entrez le code de la session pour rejoindre</p>
+                                        <a href="/bible-game/join" class="btn btn-primary btn-lg">
+                                            Rejoindre
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-center mb-4">
+                                <div class="card shadow">
+                                    <div class="card-body">
+                                        <h3>🏆 Classement</h3>
+                                        <p>Voir le classement des meilleurs joueurs</p>
+                                        <a href="/bible-game/leaderboard" class="btn btn-success btn-lg">
+                                            Classement
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sessions actives -->
+                        <div class="mt-5" t-if="sessions">
+                            <h3 class="text-center mb-4">Sessions actives</h3>
+                            <div class="row">
+                                <t t-foreach="sessions" t-as="session">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5 class="card-title" t-esc="session.name"/>
+                                                <p class="card-text">
+                                                    <span class="badge bg-info" t-esc="session.code"/>
+                                                    <span class="badge bg-secondary" t-esc="session.game_mode"/>
+                                                </p>
+                                                <a t-attf-href="/bible-game/play/#{session.code}" class="btn btn-outline-primary">
+                                                    Rejoindre
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page pour rejoindre avec code -->
+    <template id="game_join" name="Rejoindre une partie">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-md-6">
+                                <div class="card shadow">
+                                    <div class="card-body">
+                                        <h2 class="text-center mb-4">🎮 Rejoindre une partie</h2>
+                                        
+                                        <t t-if="error">
+                                            <div class="alert alert-danger" t-esc="error"/>
+                                        </t>
+                                        
+                                        <form method="POST" action="/bible-game/join" class="js_website_submit_form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <div class="mb-3">
+                                                <label for="code" class="form-label">Code de session</label>
+                                                <input type="text" class="form-control form-control-lg text-center text-uppercase" 
+                                                       id="code" name="code" placeholder="ABCD12" maxlength="6" required="1"
+                                                       style="letter-spacing: 0.5em; font-weight: bold;"/>
+                                            </div>
+                                            <div class="d-grid">
+                                                <button type="submit" class="btn btn-primary btn-lg">Rejoindre</button>
+                                            </div>
+                                        </form>
+                                        
+                                        <div class="text-center mt-3">
+                                            <a href="/bible-game" class="text-muted">Retour à l'accueil</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page de jeu -->
+    <template id="game_play" name="Jouer">
+        <t t-call="website.layout">
+            <t t-set="head">
+                <link rel="stylesheet" href="/bible_game/static/src/css/bible_game_frontend.css"/>
+            </t>
+            <div id="wrap">
+                <div id="bible-game-app" 
+                     t-att-data-session-id="str(session.id)"
+                     t-att-data-session-code="session.code"
+                     t-att-data-session-name="session.name"
+                     t-att-data-game-mode="session.game_mode"
+                     t-att-data-difficulty="session.difficulty_id.code if session.difficulty_id else 'easy'"
+                     t-att-data-time-per-question="str(session.time_per_question)"
+                     t-att-data-sound-enabled="'true' if session.sound_enabled else 'false'">
+                    
+                    <div class="container py-4">
+                        <div class="text-center">
+                            <h2 t-esc="session.name"/>
+                            <p>Code: <strong t-esc="session.code"/></p>
+                            <div id="game-container">
+                                <!-- Chargement... -->
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Chargement...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charger le script manuellement (pas via assets pour éviter le bundling) -->
+                <script src="/bible_game/static/src/js/bible_game_frontend.js" type="text/javascript"></script>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page session non trouvée -->
+    <template id="game_not_found" name="Session non trouvée">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="py-5">
+                    <div class="container text-center">
+                        <h1 class="text-danger">😕 Session non trouvée</h1>
+                        <p class="lead">Le code de session que vous avez entré n'existe pas ou a expiré.</p>
+                        <a href="/bible-game/join" class="btn btn-primary">Réessayer</a>
+                        <a href="/bible-game" class="btn btn-secondary">Accueil</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page classement -->
+    <template id="leaderboard" name="Classement">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="bg-success text-white py-4">
+                    <div class="container text-center">
+                        <h1>🏆 Classement</h1>
+                    </div>
+                </section>
+                
+                <section class="py-5">
+                    <div class="container">
+                        <t t-if="error">
+                            <div class="alert alert-warning text-center" t-esc="error"/>
+                        </t>
+                        <div class="row">
+                            <!-- Classement Joueurs -->
+                            <div class="col-md-6">
+                                <h3 class="mb-4">👤 Meilleurs joueurs</h3>
+                                <table class="table table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Joueur</th>
+                                            <th>Points</th>
+                                            <th>Précision</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="players" t-as="player">
+                                            <tr>
+                                                <td>
+                                                    <t t-if="player_index == 0">🥇</t>
+                                                    <t t-elif="player_index == 1">🥈</t>
+                                                    <t t-elif="player_index == 2">🥉</t>
+                                                    <t t-else="" t-esc="player_index + 1"/>
+                                                </td>
+                                                <td t-esc="player.name"/>
+                                                <td><strong t-esc="player.total_points"/></td>
+                                                <td><t t-esc="'%.1f' % player.accuracy_rate"/>%</td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Classement Équipes -->
+                            <div class="col-md-6">
+                                <h3 class="mb-4">👥 Meilleures équipes</h3>
+                                <table class="table table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Équipe</th>
+                                            <th>Points</th>
+                                            <th>Victoires</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="teams" t-as="team">
+                                            <tr>
+                                                <td>
+                                                    <t t-if="team_index == 0">🥇</t>
+                                                    <t t-elif="team_index == 1">🥈</t>
+                                                    <t t-elif="team_index == 2">🥉</t>
+                                                    <t t-else="" t-esc="team_index + 1"/>
+                                                </td>
+                                                <td t-esc="team.name"/>
+                                                <td><strong t-esc="team.total_points"/></td>
+                                                <td t-esc="team.total_wins"/></tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="/bible-game" class="btn btn-primary">Retour à l'accueil</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page session terminée -->
+    <template id="game_finished" name="Session terminée">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="bg-info text-white py-4">
+                    <div class="container text-center">
+                        <h1>🎉 Session terminée !</h1>
+                        <p class="lead" t-esc="session.name"/>
+                    </div>
+                </section>
+                
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="card shadow">
+                                    <div class="card-header bg-primary text-white">
+                                        <h4 class="mb-0">🏆 Résultats finaux</h4>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Statistiques -->
+                                        <div class="row text-center mb-4">
+                                            <div class="col-4">
+                                                <h2 class="text-primary" t-esc="session.questions_generated"/>
+                                                <small class="text-muted">Questions</small>
+                                            </div>
+                                            <div class="col-4">
+                                                <h2 class="text-success" t-esc="session.correct_answers"/>
+                                                <small class="text-muted">Bonnes réponses</small>
+                                            </div>
+                                            <div class="col-4">
+                                                <h2 class="text-info">
+                                                    <t t-esc="'%.1f' % session.accuracy_rate"/>%
+                                                </h2>
+                                                <small class="text-muted">Taux de réussite</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Classement -->
+                                        <h5 class="mb-3">Classement</h5>
+                                        <table class="table table-hover">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Joueur/Équipe</th>
+                                                    <th>Score</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="leaderboard" t-as="entry">
+                                                    <tr t-att-class="'table-warning' if entry.get('is_winner') else ''">
+                                                        <td>
+                                                            <t t-if="entry_index == 0">🥇</t>
+                                                            <t t-elif="entry_index == 1">🥈</t>
+                                                            <t t-elif="entry_index == 2">🥉</t>
+                                                            <t t-else="" t-esc="entry_index + 1"/>
+                                                        </td>
+                                                        <td t-esc="entry.get('player_name') or entry.get('team_id', ['', 'Inconnu'])[1]"/>
+                                                        <td><strong t-esc="entry.get('score', 0)"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <a href="/bible-game/leaderboard" class="btn btn-success btn-lg">
+                                        <i class="fa fa-trophy"/> Classement général
+                                    </a>
+                                    <a href="/bible-game" class="btn btn-primary btn-lg">
+                                        <i class="fa fa-home"/> Accueil
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Page d'erreur générique -->
+    <template id="error_page" name="Erreur">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="py-5">
+                    <div class="container text-center">
+                        <div class="alert alert-danger">
+                            <h1><i class="fa fa-exclamation-triangle"/> Erreur</h1>
+                            <p class="lead" t-esc="error_message or 'Une erreur est survenue.'"/>
+                        </div>
+                        <a href="/bible-game" class="btn btn-primary btn-lg">
+                            <i class="fa fa-home"/> Retour à l'accueil
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

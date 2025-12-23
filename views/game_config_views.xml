@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Difficulty Tree View -->
+    <record id="view_game_difficulty_tree" model="ir.ui.view">
+        <field name="name">bible.game.difficulty.tree</field>
+        <field name="model">bible.game.difficulty</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="time_per_question"/>
+                <field name="points_correct"/>
+                <field name="points_partial"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Difficulty Form View -->
+    <record id="view_game_difficulty_form" model="ir.ui.view">
+        <field name="name">bible.game.difficulty.form</field>
+        <field name="model">bible.game.difficulty</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="time_per_question"/>
+                            <field name="points_multiplier"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Points">
+                        <group>
+                            <field name="points_correct"/>
+                            <field name="points_partial"/>
+                            <field name="points_wrong"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action client pour l'interface de jeu backend -->
+    <record id="action_bible_game_backend" model="ir.actions.client">
+        <field name="name">Jouer</field>
+        <field name="tag">bible_game_backend</field>
+    </record>
+
+    <!-- Difficulty Action -->
+    <record id="action_game_difficulty" model="ir.actions.act_window">
+        <field name="name">Niveaux de difficulté</field>
+        <field name="res_model">bible.game.difficulty</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

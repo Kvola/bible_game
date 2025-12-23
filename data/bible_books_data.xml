@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Les livres seront importés via le fichier JSON -->
+    <!-- Ce fichier est conservé pour référence ou ajout manuel -->
+    
+    <!-- Exemple de livres pré-définis (optionnel, l'import JSON les créera) -->
+    <!--
+    <record id="book_genesis" model="bible.book">
+        <field name="name">Genèse</field>
+        <field name="sequence">1</field>
+    </record>
+    -->
+</odoo>

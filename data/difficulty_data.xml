@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Difficulté Facile -->
+    <record id="difficulty_easy" model="bible.game.difficulty">
+        <field name="name">Facile</field>
+        <field name="code">easy</field>
+        <field name="sequence">1</field>
+        <field name="description">Devinez uniquement le livre biblique. Idéal pour les débutants.</field>
+        <field name="points_multiplier">1.0</field>
+        <field name="time_per_question">90</field>
+        <field name="points_correct">10</field>
+        <field name="points_partial">0</field>
+        <field name="points_wrong">0</field>
+    </record>
+
+    <!-- Difficulté Moyenne -->
+    <record id="difficulty_medium" model="bible.game.difficulty">
+        <field name="name">Moyen</field>
+        <field name="code">medium</field>
+        <field name="sequence">2</field>
+        <field name="description">Devinez le livre et le chapitre. Pour les connaisseurs.</field>
+        <field name="points_multiplier">1.5</field>
+        <field name="time_per_question">60</field>
+        <field name="points_correct">15</field>
+        <field name="points_partial">5</field>
+        <field name="points_wrong">0</field>
+    </record>
+
+    <!-- Difficulté Difficile -->
+    <record id="difficulty_hard" model="bible.game.difficulty">
+        <field name="name">Difficile</field>
+        <field name="code">hard</field>
+        <field name="sequence">3</field>
+        <field name="description">Devinez le livre, le chapitre ET le verset. Pour les experts !</field>
+        <field name="points_multiplier">2.0</field>
+        <field name="time_per_question">45</field>
+        <field name="points_correct">25</field>
+        <field name="points_partial">10</field>
+        <field name="points_wrong">0</field>
+    </record>
+</odoo>

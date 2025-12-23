@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    
+    <t t-name="bible_game.BibleGameBackend">
+        <div t-attf-class="bible-game-container #{state.isFullscreen ? 'fullscreen' : ''}">
+            
+            <!-- Les sons sont créés programmatiquement dans le composant JS -->
+            
+            <!-- Chargement -->
+            <div t-if="state.isLoading" class="text-center py-5">
+                <div class="spinner-border text-warning" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+                <p class="mt-3">Chargement de la session...</p>
+            </div>
+            
+            <!-- Contenu principal -->
+            <t t-else="">
+                <!-- En-tête -->
+                <div class="bible-game-header">
+                    <div>
+                        <h2 class="bible-game-title">
+                            🕊️ <t t-esc="state.sessionData?.name or 'Jeu Biblique'"/>
+                        </h2>
+                        <span class="bible-game-code" t-if="state.sessionData">
+                            <t t-esc="state.sessionData.code"/>
+                        </span>
+                    </div>
+                    
+                    <div class="bible-game-controls">
+                        <button class="bible-game-control-btn" t-on-click="togglePause" 
+                                t-att-title="state.isPaused ? 'Reprendre' : 'Pause'"
+                                t-att-disabled="state.gameState !== 'playing'">
+                            <i t-attf-class="fa #{state.isPaused ? 'fa-play' : 'fa-pause'}"/>
+                        </button>
+                        <button class="bible-game-control-btn" t-on-click="toggleFullscreen"
+                                title="Plein écran">
+                            <i t-attf-class="fa #{state.isFullscreen ? 'fa-compress' : 'fa-expand'}"/>
+                        </button>
+                        <button class="bible-game-control-btn" t-on-click="goBack" title="Retour">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Scores équipes (mode équipe) -->
+                <div t-if="state.sessionData?.game_mode === 'team'" class="bible-game-teams">
+                    <t t-foreach="state.sessionData.teams or []" t-as="team" t-key="team.id">
+                        <div t-attf-class="bible-game-team team-#{team_index === 0 ? 'a' : 'b'}">
+                            <div class="bible-game-team-name" t-esc="team.team_id ? team.team_id[1] : 'Équipe'"/>
+                            <div class="bible-game-team-score" t-esc="team.score || 0"/>
+                        </div>
+                    </t>
+                </div>
+                
+                <!-- État: Sélection de session -->
+                <div t-if="state.gameState === 'select'" class="text-center py-5">
+                    <h3>📖 Jeu Biblique</h3>
+                    <p>Aucune session sélectionnée. Veuillez ouvrir une session depuis la liste.</p>
+                    <button class="bible-game-btn bible-game-btn-primary" t-on-click="goBack">
+                        Voir les sessions
+                    </button>
+                </div>
+                
+                <!-- État: En attente -->
+                <div t-if="state.gameState === 'waiting'" class="text-center py-5">
+                    <h3>⏳ En attente de démarrage</h3>
+                    <p>La session est prête. Démarrez-la depuis le formulaire de session.</p>
+                    <button class="bible-game-btn bible-game-btn-secondary" t-on-click="goBack">
+                        Retour aux sessions
+                    </button>
+                </div>
+                
+                <!-- État: Jeu en cours -->
+                <t t-if="state.gameState === 'playing' and state.currentQuestion">
+                    <!-- Chronomètre -->
+                    <div class="bible-game-timer">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="bible-game-timer-circle" cx="50" cy="50" r="45"/>
+                            <circle t-attf-class="bible-game-timer-progress #{getTimerClass()}"
+                                    cx="50" cy="50" r="45"
+                                    stroke-dasharray="283"
+                                    t-att-stroke-dashoffset="getTimerOffset()"/>
+                        </svg>
+                        <div class="bible-game-timer-text" t-esc="formatTime(state.timeRemaining)"/>
+                    </div>
+                    
+                    <!-- Question -->
+                    <div class="bible-game-question">
+                        <div class="bible-game-question-number">
+                            Question <t t-esc="state.currentQuestion.sequence"/> / <t t-esc="state.sessionData.total_questions"/>
+                        </div>
+                        <div class="bible-game-verse-text">
+                            "<t t-esc="state.currentQuestion.verse_text"/>"
+                        </div>
+                    </div>
+                    
+                    <!-- Options selon difficulté -->
+                    <t t-if="state.sessionData.difficulty === 'easy'">
+                        <!-- Mode facile: choix du livre -->
+                        <div class="bible-game-options">
+                            <t t-foreach="getChoiceOptions()" t-as="option" t-key="option.id">
+                                <div t-attf-class="bible-game-option #{state.selectedBook === option.id ? 'selected' : ''}"
+                                     t-on-click="onOptionClick"
+                                     t-att-data-book-id="option.id">
+                                    <t t-esc="option.name"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    
+                    <t t-elif="state.sessionData.difficulty === 'medium'">
+                        <!-- Mode moyen: livre + chapitre -->
+                        <div class="bible-game-input-group">
+                            <select class="bible-game-input" t-on-change="onBookChange">
+                                <option value="">Sélectionner un livre</option>
+                                <t t-foreach="state.books" t-as="book" t-key="book.id">
+                                    <option t-att-value="book.id" 
+                                            t-att-selected="state.selectedBook === book.id"
+                                            t-esc="book.name"/>
+                                </t>
+                            </select>
+                            <input type="number" class="bible-game-input" placeholder="Chapitre"
+                                   t-att-value="state.selectedChapter || ''"
+                                   t-on-input="onChapterChange" min="1" max="150"/>
+                        </div>
+                        <div class="bible-game-actions">
+                            <button class="bible-game-btn bible-game-btn-primary" 
+                                    t-on-click="submitAnswer"
+                                    t-att-disabled="!canSubmitMedium()">
+                                Valider
+                            </button>
+                        </div>
+                    </t>
+                    
+                    <t t-else="">
+                        <!-- Mode difficile: livre + chapitre + verset -->
+                        <div class="bible-game-input-group">
+                            <select class="bible-game-input" t-on-change="onBookChange">
+                                <option value="">Livre</option>
+                                <t t-foreach="state.books" t-as="book" t-key="book.id">
+                                    <option t-att-value="book.id"
+                                            t-att-selected="state.selectedBook === book.id"
+                                            t-esc="book.name"/>
+                                </t>
+                            </select>
+                            <input type="number" class="bible-game-input" placeholder="Chapitre"
+                                   t-att-value="state.selectedChapter || ''"
+                                   t-on-input="onChapterChange" min="1" max="150" style="width: 120px;"/>
+                            <input type="number" class="bible-game-input" placeholder="Verset"
+                                   t-att-value="state.selectedVerse || ''"
+                                   t-on-input="onVerseChange" min="1" max="176" style="width: 120px;"/>
+                        </div>
+                        <div class="bible-game-actions">
+                            <button class="bible-game-btn bible-game-btn-primary"
+                                    t-on-click="submitAnswer"
+                                    t-att-disabled="!canSubmitHard()">
+                                Valider
+                            </button>
+                        </div>
+                    </t>
+                </t>
+                
+                <!-- État: Résultat -->
+                <div t-if="state.gameState === 'result' and state.lastResult" class="bible-game-result">
+                    <div t-attf-class="bible-game-result #{state.lastResult.is_correct ? 'correct' : (state.lastResult.is_partial ? 'partial' : 'wrong')}">
+                        <div class="bible-game-result-icon">
+                            <t t-if="state.lastResult.is_correct">✅</t>
+                            <t t-elif="state.lastResult.is_partial">⚠️</t>
+                            <t t-else="">❌</t>
+                        </div>
+                        <div class="bible-game-result-text">
+                            <t t-if="state.lastResult.is_correct">Bonne réponse !</t>
+                            <t t-elif="state.lastResult.is_partial">Partiellement correct</t>
+                            <t t-else="">Mauvaise réponse</t>
+                        </div>
+                        <div class="bible-game-result-points">
+                            +<t t-esc="state.lastResult.points_earned"/> points
+                        </div>
+                        <div class="bible-game-result-answer" t-if="state.lastResult.correct_answer">
+                            La bonne réponse était: <strong t-esc="state.lastResult.correct_answer.reference"/>
+                        </div>
+                    </div>
+                    
+                    <div class="bible-game-actions mt-4">
+                        <button class="bible-game-btn bible-game-btn-primary" t-on-click="nextQuestion">
+                            Question suivante →
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- État: Terminé -->
+                <div t-if="state.gameState === 'finished'" class="bible-game-end">
+                    <h2 class="bible-game-end-title">🎉 Partie terminée !</h2>
+                    
+                    <!-- Classement -->
+                    <div class="bible-game-leaderboard" t-if="state.sessionData?.leaderboard and state.sessionData.leaderboard.length">
+                        <h4 class="mb-3">Classement final</h4>
+                        <t t-foreach="state.sessionData.leaderboard" t-as="item" t-key="item_index">
+                            <div class="bible-game-leaderboard-item">
+                                <span t-attf-class="bible-game-leaderboard-rank #{item_index === 0 ? 'gold' : (item_index === 1 ? 'silver' : (item_index === 2 ? 'bronze' : ''))}">
+                                    <t t-if="item_index === 0">🥇</t>
+                                    <t t-elif="item_index === 1">🥈</t>
+                                    <t t-elif="item_index === 2">🥉</t>
+                                    <t t-else=""><t t-esc="item_index + 1"/></t>
+                                </span>
+                                <span class="bible-game-leaderboard-name">
+                                    <t t-esc="getLeaderboardItemName(item)"/>
+                                </span>
+                                <span class="bible-game-leaderboard-score">
+                                    <t t-esc="item.score || 0"/> pts
+                                </span>
+                            </div>
+                        </t>
+                    </div>
+                    
+                    <!-- Message si pas de classement -->
+                    <div t-if="!state.sessionData?.leaderboard or !state.sessionData.leaderboard.length" class="text-center py-4">
+                        <p class="text-muted">Aucun classement disponible</p>
+                    </div>
+                    
+                    <div class="bible-game-actions mt-4">
+                        <button class="bible-game-btn bible-game-btn-primary me-2" t-on-click="resetSession">
+                            🔄 Rejouer
+                        </button>
+                        <button class="bible-game-btn bible-game-btn-secondary" t-on-click="goBack">
+                            Retour aux sessions
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Overlay pause -->
+                <div t-if="state.isPaused and state.gameState === 'playing'" class="bible-game-paused">
+                    <div class="bible-game-paused-icon">⏸️</div>
+                    <div class="bible-game-paused-text">Jeu en pause</div>
+                    <button class="bible-game-btn bible-game-btn-primary" t-on-click="togglePause">
+                        Reprendre
+                    </button>
+                </div>
+            </t>
+        </div>
+    </t>
+    
+</templates>

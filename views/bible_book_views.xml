@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_bible_book_tree" model="ir.ui.view">
+        <field name="name">bible.book.tree</field>
+        <field name="model">bible.book</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence"/>
+                <field name="name"/>
+                <field name="testament" widget="badge" decoration-info="testament == 'old'" decoration-success="testament == 'new'"/>
+                <field name="chapter_count"/>
+                <field name="verse_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_bible_book_form" model="ir.ui.view">
+        <field name="name">bible.book.form</field>
+        <field name="model">bible.book</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom du livre"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="testament"/>
+                        </group>
+                        <group>
+                            <field name="chapter_count"/>
+                            <field name="verse_count"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Versets" name="verses">
+                            <field name="verse_ids">
+                                <tree editable="bottom" limit="50">
+                                    <field name="chapter"/>
+                                    <field name="verse"/>
+                                    <field name="text"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_bible_book_search" model="ir.ui.view">
+        <field name="name">bible.book.search</field>
+        <field name="model">bible.book</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="sequence"/>
+                <filter name="old_testament" string="Ancien Testament" domain="[('testament', '=', 'old')]"/>
+                <filter name="new_testament" string="Nouveau Testament" domain="[('testament', '=', 'new')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter string="Testament" name="group_testament" context="{'group_by': 'testament'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_bible_book" model="ir.actions.act_window">
+        <field name="name">Livres Bibliques</field>
+        <field name="res_model">bible.book</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_bible_book_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucun livre biblique trouvé
+            </p>
+            <p>
+                Utilisez l'assistant d'import pour charger la Bible Louis Segond.
+            </p>
+        </field>
+    </record>
+</odoo>

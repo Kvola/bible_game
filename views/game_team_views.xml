@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_game_team_tree" model="ir.ui.view">
+        <field name="name">bible.game.team.tree</field>
+        <field name="model">bible.game.team</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="player_count"/>
+                <field name="total_points"/>
+                <field name="total_games"/>
+                <field name="total_wins"/>
+                <field name="win_rate" widget="progressbar"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_game_team_form" model="ir.ui.view">
+        <field name="name">bible.game.team.form</field>
+        <field name="model">bible.game.team</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nom de l'équipe"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="color" widget="color"/>
+                            <field name="description"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="total_points"/>
+                            <field name="total_games"/>
+                            <field name="total_wins"/>
+                            <field name="win_rate" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Joueurs" name="players">
+                            <field name="player_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="total_points"/>
+                                    <field name="accuracy_rate"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_game_team" model="ir.actions.act_window">
+        <field name="name">Équipes</field>
+        <field name="res_model">bible.game.team</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créer une nouvelle équipe
+            </p>
+        </field>
+    </record>
+</odoo>

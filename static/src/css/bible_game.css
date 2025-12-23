@@ -1,0 +1,461 @@
+/* ============================================
+   Jeu Biblique - Styles Backend OWL
+   ============================================ */
+
+/* Container principal du jeu */
+.bible-game-container {
+    position: relative;
+    width: 100%;
+    min-height: 600px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 12px;
+    padding: 20px;
+    color: #fff;
+}
+
+/* Mode plein écran */
+.bible-game-container.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    z-index: 9999;
+    padding: 40px;
+}
+
+/* En-tête du jeu */
+.bible-game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.bible-game-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ffd700;
+}
+
+.bible-game-code {
+    background: rgba(255, 215, 0, 0.2);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: monospace;
+    font-size: 1.2rem;
+    color: #ffd700;
+}
+
+/* Chronomètre */
+.bible-game-timer {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 30px;
+}
+
+.bible-game-timer svg {
+    transform: rotate(-90deg);
+}
+
+.bible-game-timer-circle {
+    fill: none;
+    stroke: #e0e0e0;
+    stroke-width: 8;
+}
+
+.bible-game-timer-progress {
+    fill: none;
+    stroke: #4caf50;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+}
+
+.bible-game-timer-progress.warning {
+    stroke: #ff9800;
+}
+
+.bible-game-timer-progress.danger {
+    stroke: #f44336;
+    animation: pulse 0.5s infinite;
+}
+
+.bible-game-timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Zone de la question */
+.bible-game-question {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.bible-game-question-number {
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 10px;
+}
+
+.bible-game-verse-text {
+    font-size: 1.5rem;
+    line-height: 1.8;
+    font-style: italic;
+    color: #fff;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border-left: 4px solid #ffd700;
+}
+
+/* Options de réponse */
+.bible-game-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.bible-game-option {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.bible-game-option:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #ffd700;
+    transform: translateY(-2px);
+}
+
+.bible-game-option.selected {
+    background: rgba(255, 215, 0, 0.3);
+    border-color: #ffd700;
+}
+
+.bible-game-option.correct {
+    background: rgba(76, 175, 80, 0.5);
+    border-color: #4caf50;
+}
+
+.bible-game-option.wrong {
+    background: rgba(244, 67, 54, 0.5);
+    border-color: #f44336;
+}
+
+/* Saisie manuelle (mode difficile) */
+.bible-game-input-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.bible-game-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 12px 20px;
+    color: #fff;
+    font-size: 1rem;
+    min-width: 150px;
+}
+
+.bible-game-input:focus {
+    outline: none;
+    border-color: #ffd700;
+}
+
+.bible-game-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Boutons d'action */
+.bible-game-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.bible-game-btn {
+    padding: 12px 30px;
+    border-radius: 25px;
+    border: none;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.bible-game-btn-primary {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    color: #1a1a2e;
+}
+
+.bible-game-btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+}
+
+.bible-game-btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.bible-game-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.bible-game-btn-danger {
+    background: #f44336;
+    color: #fff;
+}
+
+/* Contrôles du jeu */
+.bible-game-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.bible-game-control-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.bible-game-control-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.bible-game-control-btn.active {
+    background: #ffd700;
+    color: #1a1a2e;
+}
+
+/* Scores et classement */
+.bible-game-scores {
+    display: flex;
+    justify-content: space-around;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.bible-game-score-item {
+    text-align: center;
+}
+
+.bible-game-score-label {
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 5px;
+}
+
+.bible-game-score-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffd700;
+}
+
+/* Équipes */
+.bible-game-teams {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.bible-game-team {
+    padding: 20px 40px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 200px;
+}
+
+.bible-game-team.team-a {
+    background: rgba(33, 150, 243, 0.3);
+    border: 2px solid #2196f3;
+}
+
+.bible-game-team.team-b {
+    background: rgba(156, 39, 176, 0.3);
+    border: 2px solid #9c27b0;
+}
+
+.bible-game-team.active {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.bible-game-team-name {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.bible-game-team-score {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+/* Résultat */
+.bible-game-result {
+    text-align: center;
+    padding: 30px;
+    animation: fadeIn 0.5s ease;
+}
+
+.bible-game-result.correct {
+    color: #4caf50;
+}
+
+.bible-game-result.wrong {
+    color: #f44336;
+}
+
+.bible-game-result.partial {
+    color: #ff9800;
+}
+
+.bible-game-result-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.bible-game-result-text {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.bible-game-result-answer {
+    font-size: 1.2rem;
+    color: #aaa;
+}
+
+/* Trophée */
+.bible-game-trophy {
+    text-align: center;
+    padding: 40px;
+    animation: trophyAppear 1s ease;
+}
+
+.bible-game-trophy-icon {
+    font-size: 6rem;
+    animation: bounce 1s infinite;
+}
+
+.bible-game-trophy.bronze .bible-game-trophy-icon {
+    color: #cd7f32;
+}
+
+.bible-game-trophy.silver .bible-game-trophy-icon {
+    color: #c0c0c0;
+}
+
+.bible-game-trophy.gold .bible-game-trophy-icon {
+    color: #ffd700;
+}
+
+.bible-game-trophy.platinum .bible-game-trophy-icon {
+    color: #e5e4e2;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes trophyAppear {
+    0% { opacity: 0; transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* État en pause */
+.bible-game-paused {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    border-radius: 12px;
+}
+
+.bible-game-paused-icon {
+    font-size: 5rem;
+    color: #ffd700;
+    margin-bottom: 20px;
+}
+
+.bible-game-paused-text {
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 30px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .bible-game-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .bible-game-teams {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .bible-game-verse-text {
+        font-size: 1.2rem;
+    }
+    
+    .bible-game-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+}
