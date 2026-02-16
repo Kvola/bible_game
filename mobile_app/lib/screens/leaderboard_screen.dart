@@ -215,7 +215,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           backgroundColor: color,
           child: CircleAvatar(
             radius: position == 1 ? 32 : 24,
-            backgroundColor: Colors.white,
+            backgroundColor: AppTheme.avatarBg(context),
             child: Text(
               entry.playerName[0].toUpperCase(),
               style: TextStyle(
@@ -282,19 +282,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       itemCount: 10,
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
-          baseColor: Colors.grey[300]!,
-          highlightColor: Colors.grey[100]!,
+          baseColor: AppTheme.shimmerBaseColor(context),
+          highlightColor: AppTheme.shimmerHighlightColor(context),
           child: Card(
             child: ListTile(
               leading: const CircleAvatar(),
               title: Container(
                 height: 16,
-                color: Colors.white,
+                color: AppTheme.shimmerContentColor(context),
               ),
               subtitle: Container(
                 height: 12,
                 width: 100,
-                color: Colors.white,
+                color: AppTheme.shimmerContentColor(context),
               ),
             ),
           ),

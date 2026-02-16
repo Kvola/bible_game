@@ -182,7 +182,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
     if (session == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Bible Game')),
+        appBar: AppBar(title: const Text('Jeu Biblique')),
         body: const Center(
           child: Text('Session non disponible'),
         ),
@@ -378,7 +378,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: progress,
-            backgroundColor: Colors.grey[300],
+            backgroundColor: AppTheme.progressTrackColor(context),
             valueColor: AlwaysStoppedAnimation(
               isLow ? AppTheme.errorColor : AppTheme.primaryColor,
             ),
@@ -641,22 +641,22 @@ class _ResultDialog extends StatelessWidget {
               spacing: 8,
               children: [
                 if (result.bookCorrect)
-                  const Chip(
-                    label: Text('Livre ✓'),
-                    backgroundColor: Colors.green,
-                    labelStyle: TextStyle(color: Colors.white, fontSize: 12),
+                  Chip(
+                    label: const Text('Livre ✓'),
+                    backgroundColor: AppTheme.successColor,
+                    labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                 if (result.chapterCorrect)
-                  const Chip(
-                    label: Text('Chapitre ✓'),
-                    backgroundColor: Colors.green,
-                    labelStyle: TextStyle(color: Colors.white, fontSize: 12),
+                  Chip(
+                    label: const Text('Chapitre ✓'),
+                    backgroundColor: AppTheme.successColor,
+                    labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
                 if (result.verseCorrect)
-                  const Chip(
-                    label: Text('Verset ✓'),
-                    backgroundColor: Colors.green,
-                    labelStyle: TextStyle(color: Colors.white, fontSize: 12),
+                  Chip(
+                    label: const Text('Verset ✓'),
+                    backgroundColor: AppTheme.successColor,
+                    labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
               ],
             ),

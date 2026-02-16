@@ -184,7 +184,7 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                   Text(
                     'Code de la partie',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.grey[600],
+                          color: AppTheme.subtitleColor(context),
                         ),
                   ),
                   const SizedBox(height: 8),
@@ -209,7 +209,7 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Partagez ce code aux autres joueurs',
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
                   ),
                 ],
               ),
@@ -283,7 +283,7 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                         ),
                         Text(
                           _getStateDescription(session.state),
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
                         ),
                       ],
                     ),
@@ -359,7 +359,7 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'En attente d\'autres joueurs...',
-                      style: TextStyle(color: Colors.grey[600]),
+                      style: TextStyle(color: AppTheme.subtitleColor(context)),
                     ),
                   ],
                 ),
@@ -407,7 +407,7 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                   Expanded(
                     child: Text(
                       'La partie démarre automatiquement quand l\'organisateur la lance depuis le tableau de bord.',
-                      style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                      style: TextStyle(fontSize: 13, color: AppTheme.subtitleColor(context)),
                     ),
                   ),
                 ],

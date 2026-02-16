@@ -143,7 +143,7 @@ class _JoinGameScreenState extends State<JoinGameScreen> {
                       'Entrez le code de session fourni par l\'organisateur',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
+                        color: AppTheme.subtitleColor(context),
                       ),
                     ),
                   ],

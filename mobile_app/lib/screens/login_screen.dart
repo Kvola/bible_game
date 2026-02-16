@@ -423,7 +423,7 @@ class _AuthHeader extends StatelessWidget {
         Text(
           subtitle,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.grey[600],
+            color: AppTheme.subtitleColor(context),
           ),
         ),
       ],

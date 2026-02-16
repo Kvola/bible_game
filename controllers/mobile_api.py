@@ -24,6 +24,8 @@ Endpoints Données:
 - GET  /api/v1/bible-game/books            - Liste livres bibliques
 - GET  /api/v1/bible-game/difficulties     - Niveaux de difficulté
 - GET  /api/v1/bible-game/teams            - Liste équipes
+- POST /api/v1/bible-game/teams/<id>/join  - Rejoindre équipe
+- POST /api/v1/bible-game/teams/leave      - Quitter équipe
 - GET  /api/v1/bible-game/leaderboard      - Classement global
 - GET  /api/v1/bible-game/trophies         - Liste trophées
 
@@ -660,13 +662,85 @@ class BibleGameMobileAPIController(http.Controller):
                 'id': t.id,
                 'name': t.name,
                 'color': t.color,
+                'icon': t.icon or '',
                 'motto': t.motto or '',
+                'description': t.description or '',
+                'is_default': t.is_default,
                 'player_count': t.player_count,
+                'max_members': t.max_members,
+                'is_full': t.is_full,
                 'total_points': t.total_points,
                 'total_games': t.total_games,
                 'win_rate': round(t.win_rate, 1),
             } for t in teams]
         })
+
+    @http.route(f'{API_PREFIX}/teams/<int:team_id>/join', type='http', auth='none', methods=['POST'], csrf=False, cors='*')
+    @api_exception_handler
+    @require_player_auth
+    @rate_limit(max_requests=10, window_seconds=60)
+    def join_team(self, team_id, current_player=None, **kwargs):
+        """
+        Rejoindre une équipe
+        
+        Le joueur quitte automatiquement son ancienne équipe s'il en avait une.
+        """
+        log_api_call(f'teams/{team_id}/join', current_player.id)
+        
+        Team = request.env['bible.game.team'].sudo()
+        team = Team.browse(team_id)
+        
+        if not team.exists() or not team.active:
+            return api_error(APIErrorCodes.NOT_FOUND, details="Équipe non trouvée", http_status=404)
+        
+        if current_player.team_id.id == team.id:
+            return api_response({
+                'player': self._format_player(current_player, include_stats=True),
+            }, message="Vous êtes déjà membre de cette équipe.")
+        
+        if team.is_full:
+            return api_error(
+                APIErrorCodes.VALIDATION_INVALID_VALUE,
+                details=f"Cette équipe est complète ({team.player_count}/{team.max_members} membres).",
+                http_status=422
+            )
+        
+        old_team_name = current_player.team_id.name if current_player.team_id else None
+        team.action_join_team(current_player)
+        
+        message = f"Vous avez rejoint l'équipe {team.name} !"
+        if old_team_name:
+            message = f"Vous avez quitté {old_team_name} et rejoint {team.name} !"
+        
+        _logger.info(f"Joueur {current_player.name} a rejoint l'équipe {team.name}")
+        
+        return api_response({
+            'player': self._format_player(current_player, include_stats=True),
+        }, message=message)
+
+    @http.route(f'{API_PREFIX}/teams/leave', type='http', auth='none', methods=['POST'], csrf=False, cors='*')
+    @api_exception_handler
+    @require_player_auth
+    @rate_limit(max_requests=10, window_seconds=60)
+    def leave_team(self, current_player=None, **kwargs):
+        """Quitter son équipe actuelle"""
+        log_api_call('teams/leave', current_player.id)
+        
+        if not current_player.team_id:
+            return api_error(
+                APIErrorCodes.VALIDATION_INVALID_VALUE,
+                details="Vous n'appartenez à aucune équipe.",
+                http_status=422
+            )
+        
+        team_name = current_player.team_id.name
+        current_player.team_id.action_leave_team(current_player)
+        
+        _logger.info(f"Joueur {current_player.name} a quitté l'équipe {team_name}")
+        
+        return api_response({
+            'player': self._format_player(current_player, include_stats=True),
+        }, message=f"Vous avez quitté l'équipe {team_name}.")
 
     @http.route(f'{API_PREFIX}/leaderboard', type='http', auth='none', methods=['GET'], csrf=False, cors='*')
     @api_exception_handler
@@ -1012,6 +1086,7 @@ class BibleGameMobileAPIController(http.Controller):
                 'id': player.team_id.id,
                 'name': player.team_id.name,
                 'color': player.team_id.color,
+                'icon': player.team_id.icon or '',
             } if player.team_id else None,
         }
         

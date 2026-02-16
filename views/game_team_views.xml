@@ -9,9 +9,12 @@
                   decoration-success="win_rate >= 70"
                   decoration-info="win_rate >= 50 and win_rate &lt; 70"
                   default_order="total_points desc">
+                <field name="icon" string="" width="30px"/>
                 <field name="name" string="🏅 Équipe"/>
                 <field name="color" widget="color_picker" string="🎨"/>
+                <field name="is_default" widget="boolean_toggle" string="Par défaut"/>
                 <field name="player_count" string="👥 Joueurs" widget="integer"/>
+                <field name="max_members" string="Max" widget="integer"/>
                 <field name="total_points" string="⭐ Points" widget="integer"/>
                 <field name="total_games" string="🎮 Parties" widget="integer"/>
                 <field name="total_wins" string="🏆 Victoires" widget="integer"/>
@@ -29,7 +32,11 @@
             <kanban class="o_kanban_mobile">
                 <field name="name"/>
                 <field name="color"/>
+                <field name="icon"/>
+                <field name="is_default"/>
                 <field name="player_count"/>
+                <field name="max_members"/>
+                <field name="is_full"/>
                 <field name="total_points"/>
                 <field name="total_wins"/>
                 <field name="win_rate"/>
@@ -42,11 +49,16 @@
                             </div>
                             <div class="oe_kanban_details">
                                 <strong class="o_kanban_record_title fs-5">
-                                    🏅 <field name="name"/>
+                                    <field name="icon"/> <field name="name"/>
                                 </strong>
+                                <span t-if="record.is_default.raw_value" class="badge bg-info ms-1">Par défaut</span>
                                 <div class="text-muted small mt-1">
                                     <i class="fa fa-users me-1"/>
                                     <field name="player_count"/> joueurs
+                                    <t t-if="record.max_members.raw_value > 0">
+                                        / <field name="max_members"/>
+                                        <span t-if="record.is_full.raw_value" class="badge bg-warning ms-1">Complet</span>
+                                    </t>
                                 </div>
                                 <div class="mt-2">
                                     <span class="badge bg-primary me-1">
@@ -98,8 +110,14 @@
                     </div>
                     <group>
                         <group string="🎨 Apparence">
+                            <field name="icon" placeholder="⚔️"
+                                   help="Emoji ou icône représentant l'équipe"/>
                             <field name="color" widget="color_picker"
                                    help="Couleur de l'équipe pour l'identification visuelle"/>
+                            <field name="is_default" widget="boolean_toggle"
+                                   help="Équipe visible par défaut pour les joueurs"/>
+                            <field name="max_members" help="0 = illimité"/>
+                            <field name="is_full" invisible="max_members == 0"/>
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                         <group string="📊 Statistiques">
@@ -153,8 +171,12 @@
                 <filter name="active" string="Actives" domain="[('active', '=', True)]"/>
                 <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
                 <separator/>
+                <filter name="default_teams" string="⭐ Équipes par défaut" domain="[('is_default', '=', True)]"/>
+                <filter name="not_full" string="Places disponibles" domain="['|', ('max_members', '=', 0), ('is_full', '=', False)]"/>
+                <separator/>
                 <group expand="1" string="Grouper par">
                     <filter string="Nombre de joueurs" name="group_players" context="{'group_by': 'player_count'}"/>
+                    <filter string="Par défaut" name="group_default" context="{'group_by': 'is_default'}"/>
                 </group>
             </search>
         </field>

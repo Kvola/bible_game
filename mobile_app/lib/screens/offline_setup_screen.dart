@@ -142,12 +142,12 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
             const SizedBox(height: 8),
             Text(
               'Questions bibliques et livres de la Bible',
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: AppTheme.subtitleColor(context)),
             ),
             const SizedBox(height: 32),
             LinearProgressIndicator(
               value: _downloadProgress,
-              backgroundColor: Colors.grey[300],
+              backgroundColor: AppTheme.progressTrackColor(context),
               valueColor: const AlwaysStoppedAnimation(AppTheme.primaryColor),
             ),
             const SizedBox(height: 8),
@@ -181,7 +181,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
               connectivity.isOnline
                   ? 'Téléchargez les questions pour jouer hors ligne'
                   : 'Connectez-vous à internet pour télécharger les questions',
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: AppTheme.subtitleColor(context)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -238,7 +238,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Jouez à votre rythme, même sans connexion',
-                    style: TextStyle(color: Colors.grey[600]),
+                    style: TextStyle(color: AppTheme.subtitleColor(context)),
                   ),
                 ],
               ),
@@ -285,7 +285,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
                       ),
                       Text(
                         _questionCount == 0 ? '∞ Illimité' : '',
-                        style: TextStyle(color: Colors.grey[600]),
+                        style: TextStyle(color: AppTheme.subtitleColor(context)),
                       ),
                     ],
                   ),
@@ -302,8 +302,8 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Illimité', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-                      Text('50', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                      Text('Illimité', style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context))),
+                      Text('50', style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context))),
                     ],
                   ),
                 ],
@@ -482,7 +482,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
                     if (config['subtitle'] != null)
                       Text(
                         config['subtitle'],
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
                       ),
                   ],
                 ),
@@ -490,7 +490,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
               if (isSelected)
                 Icon(Icons.check_circle, color: config['color'])
               else
-                Icon(Icons.radio_button_off, color: Colors.grey[400]),
+                Icon(Icons.radio_button_off, color: AppTheme.radioOffColor(context)),
             ],
           ),
         ),
@@ -544,7 +544,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
             color: color,
           ),
         ),
-        Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+        Text(label, style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)));
       ],
     );
   }

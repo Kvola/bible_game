@@ -110,7 +110,7 @@ class _BookSelectorState extends State<BookSelector>
               border: Border.all(
                 color: widget.selectedBookId != null
                     ? AppTheme.successColor
-                    : Colors.grey[400]!,
+                    : AppTheme.borderColor(context),
               ),
               borderRadius: BorderRadius.circular(12),
               color: widget.selectedBookId != null
@@ -123,7 +123,7 @@ class _BookSelectorState extends State<BookSelector>
                   Icons.book,
                   color: widget.selectedBookId != null
                       ? AppTheme.successColor
-                      : Colors.grey[600],
+                      : AppTheme.subtitleColor(context),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -142,7 +142,7 @@ class _BookSelectorState extends State<BookSelector>
                               '${selectedBook.testament == 'old' ? 'Ancien' : 'Nouveau'} Testament • ${selectedBook.chaptersCount} chapitres',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                color: AppTheme.subtitleColor(context),
                               ),
                             ),
                           ],
@@ -169,7 +169,7 @@ class _BookSelectorState extends State<BookSelector>
               ? Container(
                   margin: const EdgeInsets.only(top: 8),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey[300]!),
+                    border: Border.all(color: AppTheme.borderColor(context)),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -236,7 +236,7 @@ class _BookSelectorState extends State<BookSelector>
       return Center(
         child: Text(
           'Aucun livre trouvé',
-          style: TextStyle(color: Colors.grey[600]),
+          style: TextStyle(color: AppTheme.subtitleColor(context)),
         ),
       );
     }
@@ -259,13 +259,13 @@ class _BookSelectorState extends State<BookSelector>
             radius: 16,
             backgroundColor: isSelected
                 ? AppTheme.primaryColor
-                : Colors.grey[200],
+                : AppTheme.unselectedBg(context),
             child: Text(
               book.abbreviation.substring(0, 2),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
-                color: isSelected ? Colors.white : Colors.grey[700],
+                color: isSelected ? Colors.white : AppTheme.unselectedText(context),
               ),
             ),
           ),
@@ -319,7 +319,7 @@ class CircularTimer extends StatelessWidget {
           CircularProgressIndicator(
             value: 1,
             strokeWidth: 4,
-            valueColor: AlwaysStoppedAnimation(Colors.grey[300]),
+            valueColor: AlwaysStoppedAnimation(AppTheme.progressTrackColor(context)),
           ),
           // Progress circle
           CircularProgressIndicator(
@@ -485,7 +485,7 @@ class ShimmerCard extends StatelessWidget {
       height: height,
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.grey[300],
+        color: AppTheme.shimmerBaseColor(context),
         borderRadius: BorderRadius.circular(12),
       ),
     );

@@ -12,11 +12,14 @@ class AppTheme {
   static const Color backgroundColor = Color(0xFFF5F5F5);
   static const Color surfaceColor = Colors.white;
   static const Color darkBackground = Color(0xFF121212);
+  static const Color darkSurface = Color(0xFF1E1E1E);
+  static const Color darkCard = Color(0xFF2D2D2D);
   
   // Couleurs sémantiques
   static const Color successColor = Color(0xFF4CAF50);
   static const Color errorColor = Color(0xFFE53935);
   static const Color warningColor = Color(0xFFFF9800);
+  static const Color offlineColor = Color(0xFFFF9800); // Orange pour mode hors ligne
   static const Color infoColor = Color(0xFF2196F3);
   
   // Couleurs de rangs
@@ -155,10 +158,16 @@ class AppTheme {
         brightness: Brightness.dark,
         primary: accentColor,
         secondary: secondaryColor,
+        surface: darkSurface,
+        onSurface: Colors.white,
+        onSurfaceVariant: const Color(0xFFB0B0B0),
+        surfaceContainerHighest: const Color(0xFF3D3D3D),
+        outline: const Color(0xFF555555),
+        outlineVariant: const Color(0xFF404040),
       ),
       scaffoldBackgroundColor: darkBackground,
       appBarTheme: AppBarTheme(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: darkSurface,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
@@ -169,7 +178,7 @@ class AppTheme {
         ),
       ),
       cardTheme: const CardThemeData(
-        color: Color(0xFF2D2D2D),
+        color: darkCard,
         elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -183,7 +192,45 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
+          textStyle: GoogleFonts.lora(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: accentColor,
+          side: const BorderSide(color: accentColor, width: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: accentColor,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: darkCard,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF555555)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF555555)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: accentColor, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: const TextStyle(color: Color(0xFFB0B0B0)),
+        hintStyle: const TextStyle(color: Color(0xFF888888)),
       ),
       textTheme: GoogleFonts.notoSansTextTheme(ThemeData.dark().textTheme).copyWith(
         headlineLarge: GoogleFonts.lora(
@@ -196,13 +243,50 @@ class AppTheme {
           fontWeight: FontWeight.bold,
           color: Colors.white,
         ),
+        titleLarge: GoogleFonts.lora(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        bodyLarge: const TextStyle(fontSize: 16, color: Colors.white),
+        bodyMedium: const TextStyle(fontSize: 14, color: Colors.white),
+        bodySmall: const TextStyle(fontSize: 12, color: Color(0xFFB0B0B0)),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: darkCard,
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+      dividerColor: const Color(0xFF404040),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFF1E1E1E),
+        backgroundColor: darkSurface,
         selectedItemColor: accentColor,
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: darkCard,
+        titleTextStyle: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+        contentTextStyle: TextStyle(color: Color(0xFFB0B0B0), fontSize: 14),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: darkCard,
+        labelStyle: const TextStyle(color: Colors.white),
+        side: const BorderSide(color: Color(0xFF555555)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        linearTrackColor: Color(0xFF3D3D3D),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: accentColor,
+        inactiveTrackColor: const Color(0xFF3D3D3D),
+        thumbColor: accentColor,
+        overlayColor: accentColor.withOpacity(0.2),
       ),
     );
   }
@@ -250,5 +334,93 @@ class AppTheme {
       default:
         return Colors.grey;
     }
+  }
+
+  // ──────────────────────────────────────────────
+  // Helpers adaptatifs (clair/sombre)
+  // ──────────────────────────────────────────────
+
+  /// Vérifie si le thème sombre est actif
+  static bool isDark(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark;
+  }
+
+  /// Couleur de sous-titre adaptative (remplace Colors.grey[600/700])
+  static Color subtitleColor(BuildContext context) {
+    return Theme.of(context).colorScheme.onSurfaceVariant;
+  }
+
+  /// Couleur de fond de surface (remplace Colors.white)
+  static Color surfaceBg(BuildContext context) {
+    return Theme.of(context).colorScheme.surface;
+  }
+
+  /// Couleur de fond de carte (remplace Colors.white)
+  static Color cardBg(BuildContext context) {
+    return isDark(context) ? darkCard : Colors.white;
+  }
+
+  /// Couleur de fond de la barre de progression (remplace Colors.grey[300])
+  static Color progressTrackColor(BuildContext context) {
+    return isDark(context)
+        ? const Color(0xFF3D3D3D)
+        : Colors.grey[300]!;
+  }
+
+  /// Couleur de bordure (remplace Colors.grey[300/400])
+  static Color borderColor(BuildContext context) {
+    return isDark(context)
+        ? const Color(0xFF555555)
+        : Colors.grey[300]!;
+  }
+
+  /// Couleur de fond de shimmer
+  static Color shimmerBaseColor(BuildContext context) {
+    return isDark(context) ? const Color(0xFF3D3D3D) : Colors.grey[300]!;
+  }
+
+  /// Couleur de highlight de shimmer
+  static Color shimmerHighlightColor(BuildContext context) {
+    return isDark(context) ? const Color(0xFF555555) : Colors.grey[100]!;
+  }
+
+  /// Couleur de fond de placeholder shimmer
+  static Color shimmerContentColor(BuildContext context) {
+    return isDark(context) ? const Color(0xFF2D2D2D) : Colors.white;
+  }
+
+  /// Couleur de fond pour les indicateurs désactivés
+  static Color disabledColor(BuildContext context) {
+    return isDark(context) ? Colors.grey[700]! : Colors.grey;
+  }
+
+  /// Couleur de texte principal adaptative
+  static Color textColor(BuildContext context) {
+    return isDark(context) ? Colors.white : Colors.black87;
+  }
+
+  /// Couleur primaire adaptative (pour textes sur fond neutre)
+  static Color adaptivePrimary(BuildContext context) {
+    return isDark(context) ? accentColor : primaryColor;
+  }
+
+  /// Couleur de fond pour les éléments non sélectionnés
+  static Color unselectedBg(BuildContext context) {
+    return isDark(context) ? const Color(0xFF2D2D2D) : Colors.grey[200]!;
+  }
+
+  /// Couleur de texte pour les éléments non sélectionnés
+  static Color unselectedText(BuildContext context) {
+    return isDark(context) ? const Color(0xFFB0B0B0) : Colors.grey[700]!;
+  }
+
+  /// Couleur de fond pour les avatars (remplace Colors.white)
+  static Color avatarBg(BuildContext context) {
+    return isDark(context) ? darkCard : Colors.white;
+  }
+
+  /// Couleur de fond pour les badges de radio non sélectiné
+  static Color radioOffColor(BuildContext context) {
+    return isDark(context) ? Colors.grey[600]! : Colors.grey[400]!;
   }
 }

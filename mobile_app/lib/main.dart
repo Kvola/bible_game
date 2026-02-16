@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'config/theme.dart';
 import 'providers/game_provider.dart';
 import 'providers/offline_game_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/api_service.dart';
 import 'services/offline_service.dart';
 import 'services/connectivity_service.dart';
@@ -35,6 +36,9 @@ class BibleGameApp extends StatelessWidget {
     
     return MultiProvider(
       providers: [
+        // Theme Provider
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        
         // Connectivity Service
         ChangeNotifierProvider.value(value: connectivityService),
         
@@ -55,10 +59,10 @@ class BibleGameApp extends StatelessWidget {
           ),
         ),
       ],
-      child: Consumer<GameProvider>(
-        builder: (context, provider, _) {
+      child: Consumer2<GameProvider, ThemeProvider>(
+        builder: (context, gameProvider, themeProvider, _) {
           return MaterialApp(
-            title: 'Bible Game',
+            title: 'Jeu Biblique',
             debugShowCheckedModeBanner: false,
             
             // Thème clair
@@ -75,8 +79,8 @@ class BibleGameApp extends StatelessWidget {
               ),
             ),
             
-            // Mode thème système
-            themeMode: ThemeMode.system,
+            // Mode thème contrôlé par le provider
+            themeMode: themeProvider.themeMode,
             
             // Écran initial
             home: const SplashScreen(),
@@ -185,9 +189,13 @@ class _SplashScreenState extends State<SplashScreen>
                   builder: (context, child) {
                     return Transform.scale(
                       scale: _scaleAnimation.value,
-                      child: const Text(
-                        '📖',
-                        style: TextStyle(fontSize: 100),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          width: 120,
+                          height: 120,
+                        ),
                       ),
                     );
                   },
@@ -200,7 +208,7 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     children: [
                       Text(
-                        'Bible Game',
+                        'Jeu Biblique',
                         style: GoogleFonts.nunito(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,

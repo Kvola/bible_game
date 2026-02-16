@@ -17,7 +17,7 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 30);
   
   // App Info
-  static const String appName = 'Bible Game';
+  static const String appName = 'Jeu Biblique';
   static const String appVersion = '1.0.0';
   
   // Game Settings

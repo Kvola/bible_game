@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../providers/game_provider.dart';
+import '../providers/theme_provider.dart';
 import '../config/theme.dart';
 import 'login_screen.dart';
 
@@ -29,6 +30,23 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Profil'),
         automaticallyImplyLeading: false,
+        actions: [
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return IconButton(
+                icon: Icon(
+                  themeProvider.themeMode == ThemeMode.dark
+                      ? Icons.dark_mode
+                      : themeProvider.themeMode == ThemeMode.light
+                          ? Icons.light_mode
+                          : Icons.brightness_auto,
+                ),
+                tooltip: 'Changer le thème',
+                onPressed: () => themeProvider.toggleTheme(),
+              );
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Padding(
@@ -50,7 +68,7 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 'Suivez vos statistiques, gagnez des trophées et montez dans le classement !',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[600],
+                  color: AppTheme.subtitleColor(context),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -90,6 +108,63 @@ class ProfileScreen extends StatelessWidget {
               pinned: true,
               automaticallyImplyLeading: false,
               actions: [
+                // Bouton thème
+                Consumer<ThemeProvider>(
+                  builder: (context, themeProvider, _) {
+                    return PopupMenuButton<ThemeMode>(
+                      icon: Icon(
+                        themeProvider.themeMode == ThemeMode.dark
+                            ? Icons.dark_mode
+                            : themeProvider.themeMode == ThemeMode.light
+                                ? Icons.light_mode
+                                : Icons.brightness_auto,
+                      ),
+                      tooltip: 'Thème',
+                      onSelected: (mode) => themeProvider.setThemeMode(mode),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: ThemeMode.system,
+                          child: Row(
+                            children: [
+                              Icon(Icons.brightness_auto,
+                                  color: themeProvider.themeMode == ThemeMode.system
+                                      ? Theme.of(context).colorScheme.primary
+                                      : null),
+                              const SizedBox(width: 12),
+                              const Text('Système'),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: ThemeMode.light,
+                          child: Row(
+                            children: [
+                              Icon(Icons.light_mode,
+                                  color: themeProvider.themeMode == ThemeMode.light
+                                      ? Theme.of(context).colorScheme.primary
+                                      : null),
+                              const SizedBox(width: 12),
+                              const Text('Clair'),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: ThemeMode.dark,
+                          child: Row(
+                            children: [
+                              Icon(Icons.dark_mode,
+                                  color: themeProvider.themeMode == ThemeMode.dark
+                                      ? Theme.of(context).colorScheme.primary
+                                      : null),
+                              const SizedBox(width: 12),
+                              const Text('Sombre'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 IconButton(
                   icon: const Icon(Icons.logout),
                   onPressed: () => _showLogoutDialog(context, provider),
@@ -115,13 +190,13 @@ class ProfileScreen extends StatelessWidget {
                         // Avatar
                         CircleAvatar(
                           radius: 40,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppTheme.avatarBg(context),
                           child: Text(
                             player.name[0].toUpperCase(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryColor,
+                              color: AppTheme.adaptivePrimary(context),
                             ),
                           ),
                         ).animate().scale(duration: 400.ms),
@@ -336,7 +411,7 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Jouez pour gagner des trophées !',
-                      style: TextStyle(color: Colors.grey[600]),
+                      style: TextStyle(color: AppTheme.subtitleColor(context)),
                     ),
                   ],
                 ),
@@ -388,14 +463,14 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: progress.clamp(0.0, 1.0),
-              backgroundColor: Colors.grey[300],
-              valueColor: const AlwaysStoppedAnimation(AppTheme.primaryColor),
+              backgroundColor: AppTheme.progressTrackColor(context),
+              valueColor: AlwaysStoppedAnimation(AppTheme.adaptivePrimary(context)),
             ),
             const SizedBox(height: 8),
             Text(
               '${pointsForNextLevel - currentPoints} points pour le niveau suivant',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[600],
+                color: AppTheme.subtitleColor(context),
               ),
             ),
           ],

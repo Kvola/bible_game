@@ -12,10 +12,17 @@ class GameTeam(models.Model):
     name = fields.Char(string='Nom de l\'équipe', required=True, index=True)
     color = fields.Char(string='Couleur', default='#3498db')
     color_index = fields.Integer(string='Index couleur', default=0)
+    icon = fields.Char(string='Icône', default='⚔️',
+                       help='Emoji ou icône représentant l\'équipe')
     image = fields.Binary(string='Logo de l\'équipe', attachment=True)
     description = fields.Text(string='Description')
     motto = fields.Char(string='Devise')
     active = fields.Boolean(default=True)
+    is_default = fields.Boolean(string='Équipe par défaut', default=False,
+                                help='Équipe créée par le système, visible par défaut pour les joueurs')
+    max_members = fields.Integer(string='Nombre max de membres', default=0,
+                                 help='0 = illimité')
+    is_full = fields.Boolean(string='Équipe complète', compute='_compute_is_full', store=True)
     
     # Membres
     player_ids = fields.One2many('bible.game.player', 'team_id', string='Joueurs')
@@ -51,6 +58,14 @@ class GameTeam(models.Model):
     def _compute_player_count(self):
         for team in self:
             team.player_count = len(team.player_ids)
+
+    @api.depends('player_count', 'max_members')
+    def _compute_is_full(self):
+        for team in self:
+            if team.max_members > 0:
+                team.is_full = team.player_count >= team.max_members
+            else:
+                team.is_full = False
 
     @api.depends('player_ids', 'player_ids.total_points')
     def _compute_stats(self):
@@ -95,6 +110,33 @@ class GameTeam(models.Model):
             'view_mode': 'tree,form',
             'domain': [('id', 'in', session_team_ids)],
         }
+
+    def action_join_team(self, player):
+        """Un joueur rejoint cette équipe"""
+        self.ensure_one()
+        if not player:
+            raise ValidationError(_("Joueur non trouvé."))
+        if player.team_id == self:
+            raise ValidationError(_("Vous êtes déjà membre de cette équipe."))
+        if self.is_full:
+            raise ValidationError(_("Cette équipe est complète (%d/%d membres).") % (
+                self.player_count, self.max_members))
+        # Quitter l'ancienne équipe si nécessaire
+        player.write({'team_id': self.id})
+        return True
+
+    def action_leave_team(self, player):
+        """Un joueur quitte cette équipe"""
+        self.ensure_one()
+        if not player:
+            raise ValidationError(_("Joueur non trouvé."))
+        if player.team_id != self:
+            raise ValidationError(_("Ce joueur n'est pas membre de cette équipe."))
+        # Si le joueur est capitaine, retirer le capitaine
+        if self.captain_id == player:
+            self.write({'captain_id': False})
+        player.write({'team_id': False})
+        return True
 
 
 class GameSessionTeam(models.Model):

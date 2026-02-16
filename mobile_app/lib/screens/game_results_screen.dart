@@ -87,7 +87,7 @@ class _OnlineResultsState extends State<_OnlineResults> {
                         Text(
                           session.name,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: Colors.grey[600],
+                                color: AppTheme.subtitleColor(context),
                               ),
                         ),
                       ],
@@ -113,7 +113,7 @@ class _OnlineResultsState extends State<_OnlineResults> {
                         children: [
                           const Text(
                             'Votre score',
-                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                            style: TextStyle(fontSize: 16),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -131,7 +131,7 @@ class _OnlineResultsState extends State<_OnlineResults> {
                               const SizedBox(width: 4),
                               const Text(
                                 'pts',
-                                style: TextStyle(fontSize: 18, color: Colors.grey),
+                                style: TextStyle(fontSize: 18),
                               ),
                             ],
                           ),
@@ -231,11 +231,11 @@ class _OnlineResultsState extends State<_OnlineResults> {
   Color _getRankColor(int rank) {
     switch (rank) {
       case 1:
-        return const Color(0xFFFFD700);
+        return AppTheme.goldColor;
       case 2:
-        return const Color(0xFFC0C0C0);
+        return AppTheme.silverColor;
       case 3:
-        return const Color(0xFFCD7F32);
+        return AppTheme.bronzeColor;
       default:
         return AppTheme.primaryColor;
     }
@@ -308,7 +308,7 @@ class _OfflineResults extends StatelessWidget {
                         const SizedBox(width: 4),
                         const Text(
                           'pts',
-                          style: TextStyle(fontSize: 18, color: Colors.grey),
+                          style: TextStyle(fontSize: 18),
                         ),
                       ],
                     ),
@@ -350,7 +350,7 @@ class _OfflineResults extends StatelessWidget {
                         const SizedBox(height: 8),
                         LinearProgressIndicator(
                           value: stats.accuracyRate / 100,
-                          backgroundColor: Colors.grey[300],
+                          backgroundColor: AppTheme.progressTrackColor(context),
                           valueColor: AlwaysStoppedAnimation(
                             _getAccuracyColor(stats.accuracyRate),
                           ),
@@ -391,7 +391,7 @@ class _OfflineResults extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${provider.pendingScoresCount} score(s) en attente de synchronisation',
-                          style: TextStyle(color: Colors.grey[700]),
+                          style: TextStyle(color: AppTheme.subtitleColor(context)),
                         ),
                       ),
                     ],

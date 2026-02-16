@@ -145,7 +145,7 @@ class _CreateSessionScreenState extends State<CreateSessionScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Configurez et lancez une session de jeu',
-                        style: TextStyle(color: Colors.grey[600]),
+                        style: TextStyle(color: AppTheme.subtitleColor(context)),
                       ),
                     ],
                   ),
@@ -264,8 +264,8 @@ class _CreateSessionScreenState extends State<CreateSessionScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('5', style: TextStyle(color: Colors.grey[600])),
-                          Text('50', style: TextStyle(color: Colors.grey[600])),
+                          Text('5', style: TextStyle(color: AppTheme.subtitleColor(context))),
+                          Text('50', style: TextStyle(color: AppTheme.subtitleColor(context))),
                         ],
                       ),
                     ],
@@ -384,7 +384,7 @@ class _CreateSessionScreenState extends State<CreateSessionScreen> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Icon(icon, size: 32, color: isSelected ? color : Colors.grey),
+              Icon(icon, size: 32, color: isSelected ? color : AppTheme.subtitleColor(context)),
               const SizedBox(height: 8),
               Text(
                 title,
@@ -395,7 +395,7 @@ class _CreateSessionScreenState extends State<CreateSessionScreen> {
               ),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
               ),
             ],
           ),

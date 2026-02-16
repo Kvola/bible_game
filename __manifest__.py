@@ -40,6 +40,7 @@
         'data/bible_books_data.xml',
         'data/trophy_data.xml',
         'data/difficulty_data.xml',
+        'data/default_teams_data.xml',
         
         # Wizards
         'wizards/import_bible_wizard_views.xml',

@@ -89,7 +89,7 @@ class _HomeContent extends StatelessWidget {
           floating: false,
           pinned: true,
           flexibleSpace: FlexibleSpaceBar(
-            title: const Text('📖 Bible Game'),
+            title: const Text('Jeu Biblique'),
             background: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -105,9 +105,13 @@ class _HomeContent extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      '✝️',
-                      style: TextStyle(fontSize: 60),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 72,
+                        height: 72,
+                      ),
                     ).animate().scale(
                       duration: 600.ms,
                       curve: Curves.elasticOut,
@@ -200,7 +204,7 @@ class _HomeContent extends StatelessWidget {
                       ),
                       Text(
                         'Jouez en Solo, vos scores seront synchronisés au retour de la connexion',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                        style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
                       ),
                     ],
                   ),
@@ -246,7 +250,7 @@ class _HomeContent extends StatelessWidget {
                       if (connectivity.isOnline && syncService.status != SyncStatus.syncing)
                         Text(
                           'Appuyez pour synchroniser maintenant',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                          style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)),
                         ),
                     ],
                   ),
@@ -583,7 +587,7 @@ class _ActionCard extends StatelessWidget {
                   Positioned(
                     top: 0,
                     right: 0,
-                    child: Icon(Icons.wifi_off, size: 16, color: Colors.grey[600]),
+                    child: Icon(Icons.wifi_off, size: 16, color: AppTheme.subtitleColor(context)),
                   ),
               ],
             ),
