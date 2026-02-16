@@ -544,7 +544,7 @@ class _OfflineSetupScreenState extends State<OfflineSetupScreen> {
             color: color,
           ),
         ),
-        Text(label, style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context)));
+        Text(label, style: TextStyle(fontSize: 12, color: AppTheme.subtitleColor(context))),
       ],
     );
   }

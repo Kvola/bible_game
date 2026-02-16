@@ -316,11 +316,26 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
               final provider = context.read<GameProvider>();
               final isMe = player.id == provider.player?.id;
               
+              // En mode équipe, trouver l'équipe du joueur
+              String? playerTeamName;
+              String? playerTeamColor;
+              if (session.isTeamMode && session.teams != null) {
+                for (final team in session.teams!) {
+                  if (team.playerNames != null && team.playerNames!.contains(player.name)) {
+                    playerTeamName = team.name;
+                    playerTeamColor = team.color;
+                    break;
+                  }
+                }
+              }
+              
               return Card(
                 color: isMe ? AppTheme.primaryColor.withOpacity(0.1) : null,
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppTheme.teamColors[index % AppTheme.teamColors.length],
+                    backgroundColor: playerTeamColor != null
+                        ? _parseColor(playerTeamColor)
+                        : AppTheme.teamColors[index % AppTheme.teamColors.length],
                     child: Text(
                       player.name[0].toUpperCase(),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -345,10 +360,73 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                       ],
                     ],
                   ),
+                  subtitle: playerTeamName != null
+                      ? Text(
+                          'Équipe $playerTeamName',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: _parseColor(playerTeamColor),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        )
+                      : null,
                   trailing: const Icon(Icons.check_circle, color: AppTheme.successColor),
                 ),
               ).animate().fadeIn(delay: (100 * index).ms);
             })
+          else if (session.isTeamMode && session.teams != null && session.teams!.isNotEmpty)
+            // En mode équipe, si la liste players est vide, on affiche les joueurs depuis les équipes
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ...session.teams!.expand((team) {
+                      if (team.playerNames == null || team.playerNames!.isEmpty) {
+                        return <Widget>[];
+                      }
+                      return team.playerNames!.asMap().entries.map((entry) {
+                        final playerName = entry.value;
+                        final provider = context.read<GameProvider>();
+                        final isMe = playerName == provider.player?.name;
+                        return ListTile(
+                          dense: true,
+                          leading: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: _parseColor(team.color),
+                            child: Text(
+                              playerName[0].toUpperCase(),
+                              style: const TextStyle(color: Colors.white, fontSize: 12),
+                            ),
+                          ),
+                          title: Row(
+                            children: [
+                              Text(playerName, style: const TextStyle(fontSize: 13)),
+                              if (isMe) ...[
+                                const SizedBox(width: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryColor,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text('Vous', style: TextStyle(color: Colors.white, fontSize: 9)),
+                                ),
+                              ],
+                            ],
+                          ),
+                          trailing: Text(
+                            team.name,
+                            style: TextStyle(fontSize: 11, color: _parseColor(team.color), fontWeight: FontWeight.w500),
+                          ),
+                        );
+                      });
+                    }),
+                  ],
+                ),
+              ),
+            )
           else
             Card(
               child: Padding(
@@ -376,21 +454,99 @@ class _SessionLobbyScreenState extends State<SessionLobbyScreen> {
                   ),
             ),
             const SizedBox(height: 8),
-            ...session.teams!.map((team) => Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: _parseColor(team.color),
-                      child: Text(
-                        team.name[0],
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ...session.teams!.map((team) {
+              final provider = context.read<GameProvider>();
+              final isMyTeam = provider.currentSessionTeamId == team.id;
+              final teamColor = _parseColor(team.color);
+              
+              return Card(
+                color: isMyTeam ? teamColor.withOpacity(0.08) : null,
+                shape: isMyTeam
+                    ? RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(color: teamColor, width: 2),
+                      )
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: teamColor,
+                            child: Text(
+                              team.name.isNotEmpty ? team.name[0] : '?',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      team.name,
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                    ),
+                                    if (isMyTeam) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: teamColor,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Text(
+                                          'Mon équipe',
+                                          style: TextStyle(color: Colors.white, fontSize: 9),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                if (team.playerNames != null && team.playerNames!.isNotEmpty)
+                                  Text(
+                                    team.playerNames!.join(', '),
+                                    style: TextStyle(fontSize: 11, color: AppTheme.subtitleColor(context)),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Chip(
+                            label: Text('${team.playerCount} joueurs'),
+                            backgroundColor: teamColor.withOpacity(0.1),
+                            labelStyle: TextStyle(fontSize: 11, color: teamColor),
+                          ),
+                        ],
                       ),
-                    ),
-                    title: Text(team.name),
-                    trailing: Chip(
-                      label: Text('${team.playerCount} joueurs'),
-                    ),
+                      if (team.score > 0) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.stars, size: 14, color: AppTheme.warningColor),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${team.score} pts',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: teamColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
-                )),
+                ),
+              );
+            }),
           ],
 
           const SizedBox(height: 24),

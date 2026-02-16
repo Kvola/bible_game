@@ -1,4 +1,6 @@
 /// Modèle représentant une session de jeu
+import 'package:flutter/material.dart';
+
 class GameSession {
   final int id;
   final String name;
@@ -87,6 +89,8 @@ class SessionTeam {
   final String? color;
   final int score;
   final int playerCount;
+  final bool isWinner;
+  final List<String>? playerNames;
 
   SessionTeam({
     required this.id,
@@ -95,17 +99,43 @@ class SessionTeam {
     this.color,
     this.score = 0,
     this.playerCount = 0,
+    this.isWinner = false,
+    this.playerNames,
   });
 
   factory SessionTeam.fromJson(Map<String, dynamic> json) {
+    // team_id peut être un int simple ou une liste [id, name] (format Odoo)
+    int teamId = 0;
+    final rawTeamId = json['team_id'];
+    if (rawTeamId is int) {
+      teamId = rawTeamId;
+    } else if (rawTeamId is List && rawTeamId.isNotEmpty) {
+      teamId = rawTeamId[0] is int ? rawTeamId[0] : 0;
+    }
+
     return SessionTeam(
       id: json['id'] ?? 0,
-      teamId: json['team_id'] ?? 0,
+      teamId: teamId,
       name: json['name'] ?? '',
       color: json['color'],
       score: json['score'] ?? 0,
       playerCount: json['player_count'] ?? 0,
+      isWinner: json['is_winner'] ?? false,
+      playerNames: json['player_names'] != null
+          ? List<String>.from(json['player_names'])
+          : null,
     );
+  }
+
+  /// Parse la couleur hex en Color
+  Color toColor() {
+    if (color == null) return const Color(0xFF3498DB);
+    try {
+      final hex = color!.replaceFirst('#', '');
+      return Color(int.parse('FF$hex', radix: 16));
+    } catch (_) {
+      return const Color(0xFF3498DB);
+    }
   }
 }
 
@@ -222,6 +252,9 @@ class AnswerResult {
   final bool? bookCorrectValue;
   final bool? chapterCorrectValue;
   final bool? verseCorrectValue;
+  // Données d'équipe
+  final Map<String, dynamic>? teamData;
+  final List<Map<String, dynamic>>? allTeamsScores;
 
   AnswerResult({
     required this.correct,
@@ -231,6 +264,8 @@ class AnswerResult {
     this.bookCorrectValue,
     this.chapterCorrectValue,
     this.verseCorrectValue,
+    this.teamData,
+    this.allTeamsScores,
   });
 
   factory AnswerResult.fromJson(Map<String, dynamic> json) {
@@ -242,6 +277,10 @@ class AnswerResult {
       bookCorrectValue: json['book_correct'],
       chapterCorrectValue: json['chapter_correct'],
       verseCorrectValue: json['verse_correct'],
+      teamData: json['team'] != null ? Map<String, dynamic>.from(json['team']) : null,
+      allTeamsScores: json['all_teams'] != null
+          ? (json['all_teams'] as List).map((t) => Map<String, dynamic>.from(t)).toList()
+          : null,
     );
   }
 
@@ -261,7 +300,7 @@ class AnswerResult {
   }
 }
 
-/// Entrée du classement
+/// Entrée du classement (joueur ou équipe)
 class LeaderboardEntry {
   final int rank;
   final int id;
@@ -274,6 +313,12 @@ class LeaderboardEntry {
   final int? bestStreak;
   final int? score; // Pour le classement de session
   final int? gamesPlayedValue;
+  // Champs équipe
+  final bool isTeam;
+  final String? color;
+  final int? playerCount;
+  final List<String>? playerNames;
+  final bool? isWinner;
 
   LeaderboardEntry({
     required this.rank,
@@ -287,6 +332,11 @@ class LeaderboardEntry {
     this.bestStreak,
     this.score,
     this.gamesPlayedValue,
+    this.isTeam = false,
+    this.color,
+    this.playerCount,
+    this.playerNames,
+    this.isWinner,
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> json) {
@@ -302,6 +352,13 @@ class LeaderboardEntry {
       bestStreak: json['best_streak'],
       score: json['score'],
       gamesPlayedValue: json['games_played'],
+      isTeam: json['is_team'] ?? false,
+      color: json['color'],
+      playerCount: json['player_count'],
+      playerNames: json['player_names'] != null
+          ? List<String>.from(json['player_names'])
+          : null,
+      isWinner: json['is_winner'],
     );
   }
 
@@ -316,6 +373,17 @@ class LeaderboardEntry {
       case 2: return '🥈 Vice-champion';
       case 3: return '🥉 Troisième';
       default: return '#$rank';
+    }
+  }
+
+  /// Parse la couleur hex en Color
+  Color toColor() {
+    if (color == null) return const Color(0xFF3498DB);
+    try {
+      final hex = color!.replaceFirst('#', '');
+      return Color(int.parse('FF$hex', radix: 16));
+    } catch (_) {
+      return const Color(0xFF3498DB);
     }
   }
 }

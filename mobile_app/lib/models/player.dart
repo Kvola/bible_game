@@ -145,7 +145,12 @@ class Team {
   final String name;
   final String? color;
   final String? motto;
+  final String? icon;
+  final String? description;
+  final bool isDefault;
   final int playerCount;
+  final int maxMembers;
+  final bool isFull;
   final int totalPoints;
   final int totalGames;
   final double winRate;
@@ -155,7 +160,12 @@ class Team {
     required this.name,
     this.color,
     this.motto,
+    this.icon,
+    this.description,
+    this.isDefault = false,
     this.playerCount = 0,
+    this.maxMembers = 0,
+    this.isFull = false,
     this.totalPoints = 0,
     this.totalGames = 0,
     this.winRate = 0.0,
@@ -167,7 +177,12 @@ class Team {
       name: json['name'] ?? '',
       color: json['color'],
       motto: json['motto'],
+      icon: json['icon'],
+      description: json['description'],
+      isDefault: json['is_default'] ?? false,
       playerCount: json['player_count'] ?? 0,
+      maxMembers: json['max_members'] ?? 0,
+      isFull: json['is_full'] ?? false,
       totalPoints: json['total_points'] ?? 0,
       totalGames: json['total_games'] ?? 0,
       winRate: (json['win_rate'] ?? 0.0).toDouble(),
@@ -179,7 +194,11 @@ class Team {
     'name': name,
     'color': color,
     'motto': motto,
+    'icon': icon,
+    'description': description,
+    'is_default': isDefault,
     'player_count': playerCount,
+    'max_members': maxMembers,
     'total_points': totalPoints,
   };
 }

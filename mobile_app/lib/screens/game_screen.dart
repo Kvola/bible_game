@@ -197,6 +197,39 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           onPressed: _exitGame,
         ),
         actions: [
+          // Indicateur d'équipe en mode équipe
+          if (provider.isTeamMode && provider.currentTeamName != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: _parseColor(provider.currentTeamColor).withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _parseColor(provider.currentTeamColor), width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: _parseColor(provider.currentTeamColor),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    provider.currentTeamName!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: _parseColor(provider.currentTeamColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(width: 4),
           // Points du joueur
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -209,7 +242,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 const Icon(Icons.stars, color: AppTheme.warningColor, size: 20),
                 const SizedBox(width: 4),
                 Text(
-                  '${provider.player?.stats?.totalPoints ?? 0}',
+                  '${provider.sessionScore}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
@@ -275,10 +308,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildQuestionUI(GameQuestion question) {
+    final provider = context.watch<GameProvider>();
     return Column(
       children: [
         // Timer et progression
         _buildHeader(question),
+
+        // Barre des scores d'équipe (mode équipe)
+        if (provider.isTeamMode && provider.allTeamsScores.isNotEmpty)
+          _buildTeamScoresBar(provider),
 
         // Contenu scrollable
         Expanded(
@@ -546,6 +584,83 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final minutes = seconds ~/ 60;
     final secs = seconds % 60;
     return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  /// Barre des scores d'équipe compacte
+  Widget _buildTeamScoresBar(GameProvider provider) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface.withOpacity(0.8),
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.groups, size: 16, color: Colors.grey),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: provider.allTeamsScores.map((team) {
+                final isMyTeam = team['id'] == provider.currentSessionTeamId;
+                final teamColor = _parseColor(team['color'] as String?);
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isMyTeam ? teamColor.withOpacity(0.15) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: isMyTeam ? Border.all(color: teamColor, width: 1) : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: teamColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${team['name']}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: isMyTeam ? FontWeight.bold : FontWeight.normal,
+                          color: isMyTeam ? teamColor : null,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${team['score']}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: teamColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _parseColor(String? colorStr) {
+    if (colorStr == null) return AppTheme.primaryColor;
+    try {
+      final hex = colorStr.replaceFirst('#', '');
+      return Color(int.parse('FF$hex', radix: 16));
+    } catch (_) {
+      return AppTheme.primaryColor;
+    }
   }
 }
 

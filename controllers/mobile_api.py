@@ -562,6 +562,29 @@ class BibleGameMobileAPIController(http.Controller):
         if answer:
             answer.write({'response_time': response_time})
         
+        # Préparer les données d'équipe si en mode équipe
+        team_data = None
+        if session.game_mode == 'team' and team_id:
+            SessionTeam = request.env['bible.game.session.team'].sudo()
+            st = SessionTeam.browse(team_id)
+            if st.exists():
+                team_data = {
+                    'team_id': st.id,
+                    'team_name': st.team_id.name if st.team_id else '',
+                    'team_score': st.score,
+                    'team_color': st.team_id.color if st.team_id and hasattr(st.team_id, 'color') else '#3498db',
+                }
+        
+        # Construire les scores de toutes les équipes pour le temps réel
+        all_teams_scores = None
+        if session.game_mode == 'team':
+            all_teams_scores = [{
+                'id': st.id,
+                'name': st.team_id.name if st.team_id else f'Équipe',
+                'score': st.score,
+                'color': st.team_id.color if st.team_id and hasattr(st.team_id, 'color') else '#3498db',
+            } for st in session.session_team_ids.sorted('score', reverse=True)]
+        
         return api_response({
             'correct': result.get('is_correct', False),
             'partial': result.get('is_partial', False),
@@ -573,7 +596,9 @@ class BibleGameMobileAPIController(http.Controller):
             'player_stats': {
                 'total_points': current_player.total_points,
                 'current_streak': current_player.current_streak,
-            }
+            },
+            'team': team_data,
+            'all_teams': all_teams_scores,
         })
 
     @http.route(f'{API_PREFIX}/sessions/<string:code>/leaderboard', type='http', auth='none', methods=['GET'], csrf=False, cors='*')
@@ -1131,7 +1156,9 @@ class BibleGameMobileAPIController(http.Controller):
             'question_count': session.question_count,
             'current_question': session.current_question_index + 1,
             'time_per_question': session.time_per_question,
-            'player_count': len(session.player_ids),
+            'player_count': len(session.player_ids) if session.game_mode == 'solo' else sum(
+                len(st.player_ids) for st in session.session_team_ids
+            ),
         }
         
         if include_details:
@@ -1143,10 +1170,20 @@ class BibleGameMobileAPIController(http.Controller):
                     'id': st.id,
                     'team_id': st.team_id.id,
                     'name': st.team_id.name,
-                    'color': st.team_id.color,
+                    'color': st.team_id.color if hasattr(st.team_id, 'color') else '#3498db',
                     'score': st.score,
+                    'is_winner': st.is_winner,
                     'player_count': len(st.player_ids),
+                    'player_names': st.player_ids.mapped('name'),
                 } for st in session.session_team_ids]
+                # Also include all players from all teams
+                data['players'] = []
+                for st in session.session_team_ids:
+                    for p in st.player_ids[:20]:
+                        data['players'].append({
+                            'id': p.id,
+                            'name': p.name,
+                        })
             else:
                 data['players'] = [{
                     'id': p.id,

@@ -18,6 +18,15 @@ class GameProvider extends ChangeNotifier {
   List<Difficulty> _difficulties = [];
   List<Team> _teams = [];
   List<LeaderboardEntry> _leaderboard = [];
+  List<LeaderboardEntry> _sessionLeaderboard = [];
+  
+  // État d'équipe dans la session
+  int? _currentSessionTeamId;  // ID du session_team du joueur
+  String? _currentTeamName;
+  String? _currentTeamColor;
+  int _currentTeamScore = 0;
+  List<Map<String, dynamic>> _allTeamsScores = [];
+  String? _sessionGameMode;  // 'solo' ou 'team'
   
   // Getters
   bool get isLoading => _isLoading;
@@ -45,8 +54,17 @@ class GameProvider extends ChangeNotifier {
   AnswerResult? get lastAnswer => _lastAnswer;
   AnswerResult? get lastAnswerResult => _lastAnswer;
   List<LeaderboardEntry> get globalLeaderboard => _leaderboard;
-  List<LeaderboardEntry> get sessionLeaderboard => _leaderboard; // Utilise le même pour l'instant
+  List<LeaderboardEntry> get sessionLeaderboard => _sessionLeaderboard;
   List<BibleBook> get bibleBooks => _books;
+  
+  // Getters d'équipe
+  int? get currentSessionTeamId => _currentSessionTeamId;
+  String? get currentTeamName => _currentTeamName;
+  String? get currentTeamColor => _currentTeamColor;
+  int get currentTeamScore => _currentTeamScore;
+  List<Map<String, dynamic>> get allTeamsScores => _allTeamsScores;
+  bool get isTeamMode => _sessionGameMode == 'team';
+  String? get sessionGameMode => _sessionGameMode;
 
   /// Initialiser le provider
   Future<void> init() async {
@@ -161,6 +179,11 @@ class GameProvider extends ChangeNotifier {
     if (response.success && response.data != null) {
       _currentSession = response.data;
       _resetGameState();
+      _sessionGameMode = response.data!.gameMode;
+      
+      // Détecter l'équipe du joueur si mode équipe
+      _detectPlayerTeam(response.data!);
+      
       notifyListeners();
       return response.data;
     }
@@ -197,6 +220,11 @@ class GameProvider extends ChangeNotifier {
     if (response.success && response.data != null) {
       _currentSession = response.data;
       _resetGameState();
+      _sessionGameMode = response.data!.gameMode;
+      
+      // Identifier l'équipe du joueur dans la session
+      _detectPlayerTeam(response.data!);
+      
       notifyListeners();
       return true;
     }
@@ -205,12 +233,43 @@ class GameProvider extends ChangeNotifier {
     return false;
   }
 
+  /// Détecter l'équipe du joueur dans la session courante
+  void _detectPlayerTeam(GameSession session) {
+    if (session.isTeamMode && session.teams != null && _player != null) {
+      for (final team in session.teams!) {
+        if (team.playerNames != null && team.playerNames!.contains(_player!.name)) {
+          _currentSessionTeamId = team.id;
+          _currentTeamName = team.name;
+          _currentTeamColor = team.color;
+          _currentTeamScore = team.score;
+          return;
+        }
+      }
+    }
+  }
+
   /// Charger les détails d'une session
   Future<GameSession?> loadSession(String code) async {
     final response = await _api.getSessionByCode(code);
     
     if (response.success && response.data != null) {
       _currentSession = response.data;
+      _sessionGameMode = response.data!.gameMode;
+      
+      // Mettre à jour les scores d'équipe depuis les données de session
+      if (response.data!.isTeamMode && response.data!.teams != null) {
+        _allTeamsScores = response.data!.teams!.map((t) => {
+          'id': t.id,
+          'name': t.name,
+          'score': t.score,
+          'color': t.color ?? '#3498db',
+        }).toList();
+        _allTeamsScores.sort((a, b) => (b['score'] as int).compareTo(a['score'] as int));
+        
+        // Mettre à jour le score de l'équipe du joueur
+        _detectPlayerTeam(response.data!);
+      }
+      
       notifyListeners();
       return response.data;
     }
@@ -226,6 +285,13 @@ class GameProvider extends ChangeNotifier {
     _gameFinished = false;
     _currentQuestion = null;
     _lastAnswer = null;
+    _currentSessionTeamId = null;
+    _currentTeamName = null;
+    _currentTeamColor = null;
+    _currentTeamScore = 0;
+    _allTeamsScores = [];
+    _sessionGameMode = null;
+    _sessionLeaderboard = [];
   }
 
   // ==================== JEU ====================
@@ -285,6 +351,16 @@ class GameProvider extends ChangeNotifier {
     if (response.success && response.data != null) {
       _lastAnswer = response.data;
       _sessionScore += response.data!.pointsEarned;
+      
+      // Mettre à jour les scores d'équipe en temps réel
+      if (response.data!.teamData != null) {
+        _currentTeamScore = response.data!.teamData!['team_score'] ?? _currentTeamScore;
+        _currentTeamName = response.data!.teamData!['team_name'] ?? _currentTeamName;
+      }
+      if (response.data!.allTeamsScores != null) {
+        _allTeamsScores = response.data!.allTeamsScores!;
+      }
+      
       notifyListeners();
       return response.data;
     }
@@ -396,13 +472,67 @@ class GameProvider extends ChangeNotifier {
     }
     final response = await _api.getSessionLeaderboard(_currentSession!.code);
     if (response.success && response.data != null) {
+      final gameMode = response.data!['game_mode'] ?? 'solo';
+      _sessionGameMode = gameMode;
+      
       final leaderboardData = response.data!['leaderboard'];
       if (leaderboardData is List) {
-        _leaderboard = leaderboardData
+        _sessionLeaderboard = leaderboardData
             .map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>))
             .toList();
+        
+        // Aussi mettre à jour les scores d'équipe en temps réel
+        if (gameMode == 'team') {
+          _allTeamsScores = leaderboardData
+              .map((e) => {
+                    'id': e['id'] ?? 0,
+                    'name': e['name'] ?? '',
+                    'score': e['score'] ?? e['total_points'] ?? 0,
+                    'color': e['color'] ?? '#3498db',
+                  })
+              .toList();
+        }
+        
         notifyListeners();
       }
     }
+  }
+
+  /// Rejoindre une équipe (global, pas dans une session)
+  Future<bool> joinTeam(int teamId) async {
+    _setLoading(true);
+    _setError(null);
+    
+    final response = await _api.joinTeam(teamId);
+    
+    _setLoading(false);
+    
+    if (response.success && response.data != null) {
+      _player = response.data;
+      notifyListeners();
+      return true;
+    }
+    
+    _setError(response.errorMessage);
+    return false;
+  }
+
+  /// Quitter une équipe (global)
+  Future<bool> leaveTeam() async {
+    _setLoading(true);
+    _setError(null);
+    
+    final response = await _api.leaveTeam();
+    
+    _setLoading(false);
+    
+    if (response.success && response.data != null) {
+      _player = response.data;
+      notifyListeners();
+      return true;
+    }
+    
+    _setError(response.errorMessage);
+    return false;
   }
 }

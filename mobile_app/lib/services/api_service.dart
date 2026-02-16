@@ -340,6 +340,32 @@ class ApiService {
     return ApiResponse.error(response.errorMessage ?? 'Erreur');
   }
 
+  /// Rejoindre une équipe (global, pas dans une session)
+  Future<ApiResponse<Player>> joinTeam(int teamId) async {
+    final response = await _post('/teams/$teamId/join');
+    
+    if (response.success && response.data != null) {
+      final player = Player.fromJson(response.data['player']);
+      _currentPlayer = player;
+      return ApiResponse.success(player, response.message);
+    }
+    
+    return ApiResponse.error(response.errorMessage ?? 'Impossible de rejoindre l\'équipe');
+  }
+
+  /// Quitter une équipe (global)
+  Future<ApiResponse<Player>> leaveTeam() async {
+    final response = await _post('/teams/leave');
+    
+    if (response.success && response.data != null) {
+      final player = Player.fromJson(response.data['player']);
+      _currentPlayer = player;
+      return ApiResponse.success(player, response.message);
+    }
+    
+    return ApiResponse.error(response.errorMessage ?? 'Impossible de quitter l\'équipe');
+  }
+
   /// Classement global
   Future<ApiResponse<List<LeaderboardEntry>>> getLeaderboard({int limit = 50}) async {
     final response = await _get('/leaderboard?limit=$limit');

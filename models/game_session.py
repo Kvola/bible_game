@@ -559,10 +559,25 @@ class GameSession(models.Model):
             return False
 
     def get_leaderboard(self):
-        """Obtenir le classement"""
+        """Obtenir le classement (format normalisé pour l'API)"""
         self.ensure_one()
         if self.game_mode == 'team':
-            return self.session_team_ids.sorted('score', reverse=True).read(['team_id', 'score', 'is_winner'])
+            entries = []
+            for rank, st in enumerate(self.session_team_ids.sorted('score', reverse=True), 1):
+                entries.append({
+                    'rank': rank,
+                    'id': st.id,
+                    'team_id': st.team_id.id if st.team_id else 0,
+                    'name': st.team_id.name if st.team_id else f'Équipe {rank}',
+                    'score': st.score,
+                    'total_points': st.score,
+                    'is_winner': st.is_winner,
+                    'color': st.team_id.color if st.team_id and hasattr(st.team_id, 'color') else '#3498db',
+                    'player_count': st.player_count,
+                    'player_names': st.player_ids.mapped('name'),
+                    'is_team': True,
+                })
+            return entries
         else:
             # Calculer les scores par joueur
             scores = {}
@@ -582,7 +597,15 @@ class GameSession(models.Model):
                     if answer.is_correct:
                         scores[player_id]['correct'] += 1
             
-            return sorted(scores.values(), key=lambda x: x['score'], reverse=True)
+            sorted_scores = sorted(scores.values(), key=lambda x: x['score'], reverse=True)
+            # Ajouter rank et normaliser
+            for rank, entry in enumerate(sorted_scores, 1):
+                entry['rank'] = rank
+                entry['id'] = entry['player_id']
+                entry['name'] = entry['player_name']
+                entry['total_points'] = entry['score']
+                entry['is_team'] = False
+            return sorted_scores
 
     # ==================== API pour le frontend ====================
     

@@ -29,7 +29,6 @@ class _OnlineResults extends StatefulWidget {
 
 class _OnlineResultsState extends State<_OnlineResults> {
   bool _isLoading = true;
-  Map<String, dynamic>? _leaderboardData;
 
   @override
   void initState() {
@@ -45,8 +44,8 @@ class _OnlineResultsState extends State<_OnlineResults> {
       return;
     }
 
-    // Charger le classement de la session
-    await provider.loadLeaderboard();
+    // Charger le classement de la SESSION (pas global)
+    await provider.loadSessionLeaderboard();
     setState(() => _isLoading = false);
   }
 
@@ -55,6 +54,7 @@ class _OnlineResultsState extends State<_OnlineResults> {
     final provider = context.watch<GameProvider>();
     final session = provider.currentSession;
     final score = provider.sessionScore;
+    final isTeamMode = provider.isTeamMode;
 
     return Scaffold(
       appBar: AppBar(
@@ -90,11 +90,35 @@ class _OnlineResultsState extends State<_OnlineResults> {
                                 color: AppTheme.subtitleColor(context),
                               ),
                         ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: isTeamMode 
+                                ? AppTheme.successColor.withOpacity(0.1) 
+                                : AppTheme.infoColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            isTeamMode ? '⚔️ Mode Équipe' : '🎯 Mode Solo',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: isTeamMode ? AppTheme.successColor : AppTheme.infoColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       ],
                     ],
                   ).animate().fadeIn(),
 
                   const SizedBox(height: 24),
+
+                  // En mode équipe, afficher le résultat de l'équipe gagnante
+                  if (isTeamMode) ...[
+                    _buildTeamWinnerCard(provider),
+                    const SizedBox(height: 16),
+                  ],
 
                   // Score personnel
                   Card(
@@ -111,9 +135,9 @@ class _OnlineResultsState extends State<_OnlineResults> {
                       ),
                       child: Column(
                         children: [
-                          const Text(
-                            'Votre score',
-                            style: TextStyle(fontSize: 16),
+                          Text(
+                            isTeamMode ? 'Votre contribution' : 'Votre score',
+                            style: const TextStyle(fontSize: 16),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -135,6 +159,23 @@ class _OnlineResultsState extends State<_OnlineResults> {
                               ),
                             ],
                           ),
+                          if (isTeamMode && provider.currentTeamName != null) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: _parseColor(provider.currentTeamColor).withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                'Équipe ${provider.currentTeamName}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: _parseColor(provider.currentTeamColor),
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -159,53 +200,18 @@ class _OnlineResultsState extends State<_OnlineResults> {
                   const SizedBox(height: 16),
 
                   // Classement de la session
-                  if (provider.leaderboard.isNotEmpty) ...[
+                  if (provider.sessionLeaderboard.isNotEmpty) ...[
                     Text(
-                      '🏆 Classement de la session',
+                      isTeamMode ? '🏆 Classement des équipes' : '🏆 Classement de la session',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                     ),
                     const SizedBox(height: 12),
-                    ...provider.leaderboard.take(10).map((entry) {
-                      final isMe = entry.id == provider.player?.id;
-                      return Card(
-                        color: isMe ? AppTheme.primaryColor.withOpacity(0.1) : null,
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: _getRankColor(entry.rank),
-                            child: Text(
-                              '${entry.rank}',
-                              style: const TextStyle(
-                                  color: Colors.white, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          title: Row(
-                            children: [
-                              Expanded(child: Text(entry.name)),
-                              if (isMe)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.primaryColor,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Text(
-                                    'Vous',
-                                    style: TextStyle(
-                                        color: Colors.white, fontSize: 10),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          trailing: Text(
-                            '${entry.totalPoints} pts',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      );
-                    }),
+                    if (isTeamMode)
+                      ..._buildTeamLeaderboard(provider)
+                    else
+                      ..._buildPlayerLeaderboard(provider),
                   ],
 
                   const SizedBox(height: 32),
@@ -228,6 +234,211 @@ class _OnlineResultsState extends State<_OnlineResults> {
     );
   }
 
+  /// Carte du gagnant en mode équipe
+  Widget _buildTeamWinnerCard(GameProvider provider) {
+    final winner = provider.sessionLeaderboard.isNotEmpty
+        ? provider.sessionLeaderboard.first
+        : null;
+    
+    if (winner == null) return const SizedBox.shrink();
+    
+    final isMyTeam = winner.id == provider.currentSessionTeamId;
+    
+    return Card(
+      elevation: 4,
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppTheme.goldColor.withOpacity(0.2),
+              AppTheme.goldColor.withOpacity(0.05),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            const Text('👑', style: TextStyle(fontSize: 48))
+                .animate()
+                .scale(duration: 800.ms, curve: Curves.elasticOut),
+            const SizedBox(height: 8),
+            Text(
+              isMyTeam ? 'Votre équipe a gagné !' : 'Équipe gagnante',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.goldColor,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: winner.toColor().withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: winner.toColor(), width: 2),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    backgroundColor: winner.toColor(),
+                    radius: 16,
+                    child: Text(
+                      winner.name.isNotEmpty ? winner.name[0] : '?',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    winner.name,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: winner.toColor(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${winner.totalPoints} pts',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.1);
+  }
+
+  /// Classement des équipes
+  List<Widget> _buildTeamLeaderboard(GameProvider provider) {
+    return provider.sessionLeaderboard.take(10).map((entry) {
+      final isMyTeam = entry.id == provider.currentSessionTeamId;
+      final teamColor = entry.toColor();
+      
+      return Card(
+        color: isMyTeam ? teamColor.withOpacity(0.1) : null,
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: entry.rank <= 3 ? _getRankColor(entry.rank) : teamColor,
+            child: entry.rank <= 3
+                ? Text(
+                    _getRankEmoji(entry.rank),
+                    style: const TextStyle(fontSize: 16),
+                  )
+                : Text(
+                    '${entry.rank}',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+          ),
+          title: Row(
+            children: [
+              // Indicateur couleur d'équipe
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: teamColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(entry.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+              if (isMyTeam)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: teamColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Mon équipe',
+                    style: TextStyle(color: Colors.white, fontSize: 10),
+                  ),
+                ),
+            ],
+          ),
+          subtitle: entry.playerNames != null && entry.playerNames!.isNotEmpty
+              ? Text(
+                  entry.playerNames!.join(', '),
+                  style: TextStyle(fontSize: 11, color: AppTheme.subtitleColor(context)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
+              : Text('${entry.playerCount ?? 0} joueurs', style: const TextStyle(fontSize: 11)),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${entry.totalPoints} pts',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              if (entry.isWinner == true)
+                const Text('🏆 Gagnant', style: TextStyle(fontSize: 10, color: AppTheme.goldColor)),
+            ],
+          ),
+        ),
+      );
+    }).toList();
+  }
+
+  /// Classement des joueurs (mode solo)
+  List<Widget> _buildPlayerLeaderboard(GameProvider provider) {
+    return provider.sessionLeaderboard.take(10).map((entry) {
+      final isMe = entry.id == provider.player?.id;
+      return Card(
+        color: isMe ? AppTheme.primaryColor.withOpacity(0.1) : null,
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: _getRankColor(entry.rank),
+            child: Text(
+              '${entry.rank}',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+          ),
+          title: Row(
+            children: [
+              Expanded(child: Text(entry.name)),
+              if (isMe)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Vous',
+                    style: TextStyle(color: Colors.white, fontSize: 10),
+                  ),
+                ),
+            ],
+          ),
+          trailing: Text(
+            '${entry.totalPoints} pts',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      );
+    }).toList();
+  }
+
+  String _getRankEmoji(int rank) {
+    switch (rank) {
+      case 1: return '🥇';
+      case 2: return '🥈';
+      case 3: return '🥉';
+      default: return '$rank';
+    }
+  }
+
   Color _getRankColor(int rank) {
     switch (rank) {
       case 1:
@@ -238,6 +449,16 @@ class _OnlineResultsState extends State<_OnlineResults> {
         return AppTheme.bronzeColor;
       default:
         return AppTheme.primaryColor;
+    }
+  }
+
+  Color _parseColor(String? colorStr) {
+    if (colorStr == null) return AppTheme.primaryColor;
+    try {
+      final hex = colorStr.replaceFirst('#', '');
+      return Color(int.parse('FF$hex', radix: 16));
+    } catch (_) {
+      return AppTheme.primaryColor;
     }
   }
 }
