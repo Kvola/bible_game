@@ -10,3 +10,4 @@ from . import game_session
 from . import game_question
 from . import game_answer
 from . import game_config
+from . import player_token

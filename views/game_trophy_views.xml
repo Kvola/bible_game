@@ -5,12 +5,62 @@
         <field name="name">bible.game.trophy.tree</field>
         <field name="model">bible.game.trophy</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-muted="not active" default_order="min_points">
+                <field name="icon" string=" "/>
+                <field name="name" string="🏆 Trophée"/>
+                <field name="code" string="Code" class="text-uppercase fw-bold font-monospace"/>
+                <field name="min_points" string="⭐ Points requis" widget="integer"/>
+                <field name="player_count" string="👥 Détenteurs" widget="integer"/>
+                <field name="color" widget="color_picker" string="🎨"/>
+                <field name="active" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_game_trophy_kanban" model="ir.ui.view">
+        <field name="name">bible.game.trophy.kanban</field>
+        <field name="model">bible.game.trophy</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
                 <field name="name"/>
                 <field name="code"/>
+                <field name="icon"/>
                 <field name="min_points"/>
                 <field name="player_count"/>
-            </tree>
+                <field name="color"/>
+                <field name="image"/>
+                <field name="description"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click text-center" 
+                             t-attf-style="border-top: 4px solid #{record.color.raw_value || '#ffc107'};">
+                            <div class="o_kanban_image mx-auto" style="width: 80px; height: 80px;">
+                                <field name="image" widget="image"/>
+                            </div>
+                            <div class="oe_kanban_details mt-2">
+                                <strong class="o_kanban_record_title fs-5">
+                                    <field name="icon" class="me-1"/>
+                                    <field name="name"/>
+                                </strong>
+                                <div class="mt-2">
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fa fa-star me-1"/>
+                                        <field name="min_points"/> pts minimum
+                                    </span>
+                                </div>
+                                <div class="text-muted small mt-2">
+                                    <i class="fa fa-users me-1"/>
+                                    <field name="player_count"/> détenteurs
+                                </div>
+                                <div class="text-muted small mt-1 text-truncate" t-if="record.description.value">
+                                    <em><field name="description"/></em>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -21,29 +71,64 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <field name="image" widget="image" class="oe_avatar"/>
+                    <widget name="web_ribbon" title="Inactif" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image'}"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_players"
+                                icon="fa-users" invisible="player_count == 0">
+                            <field name="player_count" string="Détenteurs" widget="statinfo"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
-                        <h1>
-                            <field name="name" placeholder="Nom du trophée"/>
+                        <label for="name" string="Nom du trophée"/>
+                        <h1 class="d-flex align-items-center gap-2">
+                            <field name="icon" class="fs-1" placeholder="🏆"/>
+                            <field name="name" placeholder="Ex: Champion de bronze..." required="1" class="text-break"/>
                         </h1>
                     </div>
                     <group>
-                        <group>
-                            <field name="code"/>
-                            <field name="min_points"/>
-                            <field name="icon"/>
-                            <field name="color" widget="color"/>
+                        <group string="🔧 Configuration">
+                            <field name="code" required="1" 
+                                   placeholder="Ex: BRONZE, GOLD..." 
+                                   class="text-uppercase"
+                                   help="Code unique pour identifier ce trophée"/>
+                            <field name="min_points" widget="integer" required="1"
+                                   help="Nombre de points minimum pour obtenir ce trophée"/>
+                            <field name="active" widget="boolean_toggle"/>
                         </group>
-                        <group>
-                            <field name="player_count"/>
-                            <field name="active"/>
+                        <group string="🎨 Apparence">
+                            <field name="icon" placeholder="🏆"
+                                   help="Emoji ou icône représentant le trophée"/>
+                            <field name="color" widget="color_picker"
+                                   help="Couleur associée au trophée"/>
                         </group>
                     </group>
-                    <group>
-                        <field name="description"/>
+                    <group string="📝 Description">
+                        <field name="description" nolabel="1" widget="text"
+                               placeholder="Décrivez ce trophée et comment l'obtenir..."/>
                     </group>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_game_trophy_search" model="ir.ui.view">
+        <field name="name">bible.game.trophy.search</field>
+        <field name="model">bible.game.trophy</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher des trophées">
+                <field name="name" string="Nom" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="code" string="Code"/>
+                <separator/>
+                <filter name="active" string="Actifs" domain="[('active', '=', True)]"/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <separator/>
+                <group expand="1" string="Grouper par">
+                    <filter string="Type" name="group_code" context="{'group_by': 'code'}"/>
+                    <filter string="Points requis" name="group_points" context="{'group_by': 'min_points'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -51,6 +136,20 @@
     <record id="action_game_trophy" model="ir.actions.act_window">
         <field name="name">Trophées</field>
         <field name="res_model">bible.game.trophy</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_game_trophy_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                🏆 Créer un nouveau trophée
+            </p>
+            <p>
+                Les trophées récompensent les joueurs qui atteignent un certain nombre de points.
+            </p>
+            <p class="text-muted">
+                <i class="fa fa-lightbulb-o me-1"/> 
+                Conseil: Créez des trophées Bronze, Argent et Or avec des seuils de points progressifs.
+            </p>
+        </field>
     </record>
 </odoo>

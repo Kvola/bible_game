@@ -5,13 +5,61 @@
         <field name="name">bible.book.tree</field>
         <field name="model">bible.book</field>
         <field name="arch" type="xml">
-            <tree>
-                <field name="sequence"/>
+            <tree decoration-muted="not active" default_order="sequence">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="📖 Livre"/>
+                <field name="testament" widget="badge" 
+                       decoration-info="testament == 'old'" 
+                       decoration-success="testament == 'new'"/>
+                <field name="chapter_count" string="Chapitres" widget="integer"/>
+                <field name="verse_count" string="Versets" widget="integer"/>
+                <field name="active" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_bible_book_kanban" model="ir.ui.view">
+        <field name="name">bible.book.kanban</field>
+        <field name="model">bible.book</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="testament">
                 <field name="name"/>
-                <field name="testament" widget="badge" decoration-info="testament == 'old'" decoration-success="testament == 'new'"/>
+                <field name="testament"/>
                 <field name="chapter_count"/>
                 <field name="verse_count"/>
-            </tree>
+                <field name="sequence"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title">
+                                            <span class="me-1" t-if="record.testament.raw_value == 'old'">📜</span>
+                                            <span class="me-1" t-else="">✝️</span>
+                                            <field name="name"/>
+                                        </strong>
+                                    </div>
+                                    <span class="badge bg-secondary">
+                                        #<field name="sequence"/>
+                                    </span>
+                                </div>
+                                <div class="o_kanban_record_body mt-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">
+                                            <span class="fa fa-bookmark-o me-1" title="Chapitres"/><field name="chapter_count"/> chapitres
+                                        </span>
+                                        <span class="text-muted">
+                                            <span class="fa fa-align-left me-1" title="Versets"/><field name="verse_count"/> versets
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -22,29 +70,44 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_verses" 
+                                icon="fa-align-left" invisible="verse_count == 0">
+                            <field name="verse_count" string="Versets" widget="statinfo"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
+                        <label for="name" string="Livre biblique"/>
                         <h1>
-                            <field name="name" placeholder="Nom du livre"/>
+                            <field name="name" placeholder="Ex: Genèse, Matthieu..." required="1" class="text-break"/>
                         </h1>
                     </div>
                     <group>
-                        <group>
-                            <field name="sequence"/>
-                            <field name="testament"/>
+                        <group string="📚 Informations">
+                            <field name="sequence" widget="integer" 
+                                   help="Ordre canonique du livre dans la Bible"/>
+                            <field name="testament" widget="radio" required="1"
+                                   help="Ancien ou Nouveau Testament"/>
                         </group>
-                        <group>
-                            <field name="chapter_count"/>
-                            <field name="verse_count"/>
-                            <field name="active"/>
+                        <group string="📊 Statistiques">
+                            <field name="chapter_count" readonly="1" widget="integer"/>
+                            <field name="verse_count" readonly="1" widget="integer"/>
+                            <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Versets" name="verses">
-                            <field name="verse_ids">
-                                <tree editable="bottom" limit="50">
-                                    <field name="chapter"/>
-                                    <field name="verse"/>
-                                    <field name="text"/>
+                        <page string="📖 Versets" name="verses" badge="verse_count">
+                            <div class="alert alert-info mb-3" role="alert" invisible="verse_ids">
+                                <i class="fa fa-info-circle me-2"/>
+                                Aucun verset pour ce livre. Utilisez l'assistant d'import pour charger la Bible.
+                            </div>
+                            <field name="verse_ids" context="{'default_book_id': active_id}">
+                                <tree editable="bottom" limit="50" decoration-muted="not active">
+                                    <field name="chapter" string="Ch." widget="integer"/>
+                                    <field name="verse" string="V." widget="integer"/>
+                                    <field name="text" string="Texte du verset"/>
+                                    <field name="active" column_invisible="1"/>
                                 </tree>
                             </field>
                         </page>
@@ -59,13 +122,22 @@
         <field name="name">bible.book.search</field>
         <field name="model">bible.book</field>
         <field name="arch" type="xml">
-            <search>
-                <field name="name"/>
-                <field name="sequence"/>
-                <filter name="old_testament" string="Ancien Testament" domain="[('testament', '=', 'old')]"/>
-                <filter name="new_testament" string="Nouveau Testament" domain="[('testament', '=', 'new')]"/>
-                <group expand="0" string="Grouper par">
-                    <filter string="Testament" name="group_testament" context="{'group_by': 'testament'}"/>
+            <search string="Rechercher des livres">
+                <field name="name" string="Nom du livre" 
+                       filter_domain="[('name', 'ilike', self)]"/>
+                <field name="sequence" string="N° d'ordre"/>
+                <separator/>
+                <filter name="old_testament" string="📜 Ancien Testament" 
+                        domain="[('testament', '=', 'old')]" icon="fa-scroll"/>
+                <filter name="new_testament" string="✝️ Nouveau Testament" 
+                        domain="[('testament', '=', 'new')]"/>
+                <separator/>
+                <filter name="active" string="Actifs" domain="[('active', '=', True)]"/>
+                <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <separator/>
+                <group expand="1" string="Grouper par">
+                    <filter string="Testament" name="group_testament" 
+                            context="{'group_by': 'testament'}"/>
                 </group>
             </search>
         </field>
@@ -75,14 +147,19 @@
     <record id="action_bible_book" model="ir.actions.act_window">
         <field name="name">Livres Bibliques</field>
         <field name="res_model">bible.book</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,kanban,form</field>
         <field name="search_view_id" ref="view_bible_book_search"/>
+        <field name="context">{'search_default_active': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun livre biblique trouvé
+                📖 Aucun livre biblique trouvé
             </p>
             <p>
                 Utilisez l'assistant d'import pour charger la Bible Louis Segond.
+            </p>
+            <p class="text-muted">
+                <i class="fa fa-lightbulb-o me-1"/> 
+                La Bible contient 66 livres : 39 dans l'Ancien Testament et 27 dans le Nouveau.
             </p>
         </field>
     </record>

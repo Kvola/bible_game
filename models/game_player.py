@@ -223,3 +223,27 @@ class GamePlayer(models.Model):
             'domain': [('player_id', '=', self.id)],
             'context': {'search_default_group_by_session': 1},
         }
+
+    def action_view_sessions(self):
+        """Voir les sessions auxquelles le joueur a participé"""
+        self.ensure_one()
+        session_ids = self.session_ids.ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Parties de %s') % self.name,
+            'res_model': 'bible.game.session',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', session_ids)],
+        }
+
+    def action_view_trophies(self):
+        """Voir les trophées du joueur"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Trophées de %s') % self.name,
+            'res_model': 'bible.game.player.trophy',
+            'view_mode': 'tree,form',
+            'domain': [('player_id', '=', self.id)],
+            'context': {'default_player_id': self.id},
+        }

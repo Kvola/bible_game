@@ -29,6 +29,7 @@
         'web',
         'website',
         'mail',
+        'web_responsive',
     ],
     'data': [
         # Security

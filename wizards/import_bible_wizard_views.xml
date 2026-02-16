@@ -10,88 +10,176 @@
                 
                 <!-- État: Sélection du fichier -->
                 <div invisible="state != 'draft'">
-                    <div class="alert alert-info" role="alert">
-                        <h4 class="alert-heading">📖 Import de la Bible</h4>
-                        <p>Sélectionnez un fichier JSON contenant les versets de la Bible.</p>
+                    <div class="alert alert-info" role="status">
+                        <div class="d-flex align-items-center">
+                            <span class="fa fa-book fa-2x me-3 text-primary" title="Import"/>
+                            <div>
+                                <h4 class="alert-heading mb-1">📖 Import de la Bible</h4>
+                                <p class="mb-0">Sélectionnez un fichier JSON contenant les versets de la Bible Louis Segond.</p>
+                            </div>
+                        </div>
                         <hr/>
-                        <p class="mb-0">Format attendu: <code>{"verses": [{"book": 1, "book_name": "Genèse", "chapter": 1, "verse": 1, "text": "..."}]}</code></p>
+                        <p class="mb-0 small">
+                            <strong>Format attendu:</strong><br/>
+                            <code class="bg-dark text-light p-1 rounded">{"verses": [{"book": 1, "book_name": "Genèse", "chapter": 1, "verse": 1, "text": "..."}]}</code>
+                        </p>
                     </div>
                     <group>
-                        <group>
-                            <field name="file" filename="filename" required="1"/>
+                        <group string="📁 Fichier source">
+                            <field name="file" filename="filename" required="1" 
+                                   help="Fichier JSON contenant les versets bibliques"/>
                             <field name="filename" invisible="1"/>
                         </group>
-                        <group>
-                            <field name="replace_existing" widget="boolean_toggle"/>
-                            <field name="skip_duplicates" widget="boolean_toggle"/>
+                        <group string="⚙️ Options d'import">
+                            <field name="replace_existing" widget="boolean_toggle"
+                                   help="Supprimer toutes les données existantes avant l'import"/>
+                            <field name="skip_duplicates" widget="boolean_toggle"
+                                   help="Ignorer les versets qui existent déjà"/>
                         </group>
                     </group>
-                    <group string="Prévisualisation" invisible="not preview_count">
-                        <field name="preview_count"/>
-                        <field name="preview_books"/>
+                    <group string="👁️ Prévisualisation" invisible="not preview_count">
+                        <div class="alert alert-secondary" role="alert">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong><i class="fa fa-list-ol me-1"/> Versets détectés:</strong>
+                                    <span class="badge bg-primary ms-2"><field name="preview_count" readonly="1" class="oe_inline"/></span>
+                                </div>
+                            </div>
+                        </div>
+                        <field name="preview_books" readonly="1" widget="text" 
+                               placeholder="Liste des livres détectés..."
+                               class="bg-light"/>
                     </group>
                 </div>
                 
                 <!-- État: Confirmation -->
                 <div invisible="state != 'confirm'">
-                    <div class="alert alert-warning" role="alert">
-                        <h4 class="alert-heading">⚠️ Confirmation</h4>
-                        <p>Vous êtes sur le point d'importer <strong><field name="preview_count" readonly="1"/></strong> versets.</p>
-                        <p invisible="not replace_existing" class="text-danger">
-                            <strong>Attention:</strong> Toutes les données existantes seront supprimées!
-                        </p>
+                    <div class="alert alert-warning" role="status">
+                        <div class="d-flex align-items-center">
+                            <span class="fa fa-exclamation-triangle fa-2x me-3" title="Attention"/>
+                            <div>
+                                <h4 class="alert-heading mb-1">⚠️ Confirmation requise</h4>
+                                <p class="mb-0">
+                                    Vous êtes sur le point d'importer <strong class="text-primary fs-5"><field name="preview_count" readonly="1" class="oe_inline"/></strong> versets.
+                                </p>
+                            </div>
+                        </div>
                     </div>
-                    <group>
-                        <field name="preview_books" readonly="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not replace_existing">
+                        <span class="fa fa-trash me-2" title="Suppression"/>
+                        <strong>Attention:</strong> Toutes les données bibliques existantes seront <strong>définitivement supprimées</strong>!
+                    </div>
+                    <group string="📚 Livres à importer">
+                        <field name="preview_books" readonly="1" widget="text" nolabel="1" class="bg-light"/>
                     </group>
                 </div>
                 
                 <!-- État: Terminé -->
                 <div invisible="state != 'done'">
-                    <div class="alert alert-success" role="alert">
-                        <h4 class="alert-heading">✅ Import terminé!</h4>
+                    <div class="alert alert-success" role="status">
+                        <div class="d-flex align-items-center">
+                            <span class="fa fa-check-circle fa-2x me-3" title="Succès"/>
+                            <div>
+                                <h4 class="alert-heading mb-1">✅ Import terminé avec succès!</h4>
+                                <p class="mb-0">La Bible a été importée dans votre base de données.</p>
+                            </div>
+                        </div>
                     </div>
                     <group>
-                        <group string="Résultats">
-                            <field name="books_created"/>
-                            <field name="books_updated"/>
-                            <field name="verses_created"/>
-                            <field name="verses_skipped"/>
+                        <group string="📊 Résultats de l'import">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card text-center mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="text-muted small">Livres créés</div>
+                                            <div class="fs-4 fw-bold text-success">
+                                                <field name="books_created" readonly="1" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card text-center mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="text-muted small">Livres mis à jour</div>
+                                            <div class="fs-4 fw-bold text-info">
+                                                <field name="books_updated" readonly="1" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card text-center mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="text-muted small">Versets créés</div>
+                                            <div class="fs-4 fw-bold text-primary">
+                                                <field name="verses_created" readonly="1" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card text-center mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="text-muted small">Versets ignorés</div>
+                                            <div class="fs-4 fw-bold text-warning">
+                                                <field name="verses_skipped" readonly="1" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </group>
-                        <group string="Résumé">
-                            <field name="import_status" readonly="1" nolabel="1"/>
+                        <group string="📝 Résumé">
+                            <field name="import_status" readonly="1" nolabel="1" widget="text" class="bg-light"/>
                         </group>
                     </group>
-                    <group string="Erreurs" invisible="not import_errors">
-                        <field name="import_errors" readonly="1" nolabel="1" widget="text"/>
+                    <group string="⚠️ Erreurs rencontrées" invisible="not import_errors">
+                        <field name="import_errors" readonly="1" nolabel="1" widget="text" 
+                               class="bg-danger-subtle text-danger"/>
                     </group>
                 </div>
                 
                 <!-- État: Erreur -->
                 <div invisible="state != 'error'">
                     <div class="alert alert-danger" role="alert">
-                        <h4 class="alert-heading">❌ Erreur d'import</h4>
-                        <field name="import_errors" readonly="1" nolabel="1"/>
+                        <div class="d-flex align-items-center">
+                            <span class="fa fa-times-circle fa-2x me-3" title="Erreur"/>
+                            <div>
+                                <h4 class="alert-heading mb-1">❌ Erreur lors de l'import</h4>
+                                <p class="mb-0">Une erreur s'est produite. Veuillez vérifier votre fichier et réessayer.</p>
+                            </div>
+                        </div>
                     </div>
+                    <group string="🔍 Détails de l'erreur">
+                        <field name="import_errors" readonly="1" nolabel="1" widget="text"
+                               class="bg-danger-subtle text-danger font-monospace"/>
+                    </group>
                 </div>
                 
                 <footer invisible="state != 'draft'">
-                    <button name="action_preview" string="Prévisualiser" type="object" class="btn-primary" invisible="not file"/>
-                    <button name="action_import" string="Importer directement" type="object" class="btn-warning" invisible="not file"/>
+                    <button name="action_preview" string="👁️ Prévisualiser" type="object" 
+                            class="btn-primary" invisible="not file"
+                            help="Analyser le fichier avant l'import"/>
+                    <button name="action_import" string="⚡ Importer directement" type="object" 
+                            class="btn-warning" invisible="not file"
+                            help="Importer sans prévisualisation"/>
                     <button string="Annuler" class="btn-secondary" special="cancel"/>
                 </footer>
                 <footer invisible="state != 'confirm'">
-                    <button name="action_import" string="Confirmer l'import" type="object" class="btn-success"/>
-                    <button name="action_restart" string="Retour" type="object" class="btn-secondary"/>
+                    <button name="action_import" string="✅ Confirmer l'import" type="object" class="btn-success"/>
+                    <button name="action_restart" string="← Retour" type="object" class="btn-secondary"/>
                     <button string="Annuler" class="btn-secondary" special="cancel"/>
                 </footer>
                 <footer invisible="state != 'done'">
-                    <button name="action_view_books" string="Voir les livres" type="object" class="btn-info"/>
-                    <button name="action_view_verses" string="Voir les versets" type="object" class="btn-info"/>
+                    <button name="action_view_books" string="📚 Voir les livres" type="object" class="btn-info"/>
+                    <button name="action_view_verses" string="📖 Voir les versets" type="object" class="btn-info"/>
                     <button name="action_close" string="Fermer" type="object" class="btn-primary"/>
                 </footer>
                 <footer invisible="state != 'error'">
-                    <button name="action_restart" string="Réessayer" type="object" class="btn-primary"/>
+                    <button name="action_restart" string="🔄 Réessayer" type="object" class="btn-primary"/>
                     <button string="Annuler" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -100,7 +188,7 @@
 
     <!-- Import Wizard Action -->
     <record id="action_bible_import_wizard" model="ir.actions.act_window">
-        <field name="name">Importer la Bible</field>
+        <field name="name">📖 Importer la Bible</field>
         <field name="res_model">bible.import.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields
+from odoo import models, fields, _
 
 
 class GameTrophy(models.Model):
@@ -29,6 +29,18 @@ class GameTrophy(models.Model):
     def _compute_player_count(self):
         for trophy in self:
             trophy.player_count = len(trophy.player_ids)
+
+    def action_view_players(self):
+        """Voir les joueurs qui ont obtenu ce trophée"""
+        self.ensure_one()
+        player_ids = self.player_ids.mapped('player_id').ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Détenteurs de %s') % self.name,
+            'res_model': 'bible.game.player',
+            'view_mode': 'kanban,tree,form',
+            'domain': [('id', 'in', player_ids)],
+        }
 
     _sql_constraints = [
         ('code_unique', 'UNIQUE(code)', 'Le type de trophée doit être unique!'),

@@ -8,20 +8,25 @@
             <tree decoration-success="state == 'finished'" 
                   decoration-warning="state == 'paused'" 
                   decoration-info="state == 'running'"
-                  decoration-muted="state == 'cancelled'">
-                <field name="name"/>
-                <field name="code" string="Code" class="fw-bold text-primary"/>
-                <field name="state" widget="badge" decoration-success="state == 'finished'" 
+                  decoration-muted="state == 'cancelled'"
+                  default_order="create_date desc">
+                <field name="name" string="🎮 Session"/>
+                <field name="code" string="🔑 Code" class="fw-bold text-primary font-monospace"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'finished'" 
                        decoration-warning="state in ('paused', 'ready')" 
                        decoration-info="state == 'running'"
-                       decoration-danger="state == 'cancelled'"/>
-                <field name="game_mode" widget="badge"/>
-                <field name="difficulty_id"/>
-                <field name="questions_generated" string="Questions"/>
-                <field name="progress_percent" widget="progressbar" string="Progression"/>
-                <field name="accuracy_rate" widget="progressbar" string="Réussite" options="{'current_value': 'accuracy_rate', 'max_value': 100}"/>
-                <field name="created_by_id" widget="many2one_avatar_user"/>
-                <field name="create_date" widget="date"/>
+                       decoration-danger="state == 'cancelled'"
+                       decoration-muted="state == 'draft'"/>
+                <field name="game_mode" widget="badge"
+                       decoration-info="game_mode == 'solo'"
+                       decoration-success="game_mode == 'team'"/>
+                <field name="difficulty_id" string="🎯 Difficulté"/>
+                <field name="questions_generated" string="❓ Questions" widget="integer"/>
+                <field name="progress_percent" widget="progressbar" string="📈 Progression"/>
+                <field name="accuracy_rate" widget="progressbar" string="✅ Réussite"/>
+                <field name="created_by_id" widget="many2one_avatar_user" string="Créateur"/>
+                <field name="create_date" widget="date" string="📅 Date"/>
             </tree>
         </field>
     </record>
@@ -34,22 +39,30 @@
             <form>
                 <header>
                     <button name="action_prepare" string="🎯 Préparer" type="object" class="btn-primary" 
-                            invisible="state != 'draft'" confirm="Générer les questions pour cette session?"/>
+                            invisible="state != 'draft'" confirm="Générer les questions pour cette session?"
+                            help="Génère les questions à partir des filtres configurés"/>
                     <button name="action_start" string="▶️ Démarrer" type="object" class="btn-success" 
-                            invisible="state != 'ready'"/>
+                            invisible="state != 'ready'"
+                            help="Lance la session de jeu"/>
                     <button name="action_pause" string="⏸️ Pause" type="object" class="btn-warning" 
-                            invisible="state != 'running'"/>
+                            invisible="state != 'running'"
+                            help="Met la session en pause"/>
                     <button name="action_resume" string="▶️ Reprendre" type="object" class="btn-success" 
-                            invisible="state != 'paused'"/>
+                            invisible="state != 'paused'"
+                            help="Reprend la session"/>
                     <button name="action_finish" string="🏁 Terminer" type="object" class="btn-danger" 
-                            invisible="state not in ('running', 'paused')" confirm="Terminer cette session?"/>
+                            invisible="state not in ('running', 'paused')" confirm="Terminer cette session?"
+                            help="Termine définitivement la session"/>
                     <button name="action_reset" string="🔄 Réinitialiser" type="object" 
                             invisible="state not in ('finished', 'cancelled')" 
-                            confirm="Réinitialiser la session? Les réponses seront supprimées."/>
+                            confirm="Réinitialiser la session? Les réponses seront supprimées."
+                            help="Remet la session à l'état brouillon"/>
                     <button name="action_duplicate_session" string="📋 Dupliquer" type="object" 
-                            invisible="state == 'draft'"/>
+                            invisible="state == 'draft'"
+                            help="Crée une copie de cette session"/>
                     <button name="action_cancel" string="❌ Annuler" type="object" 
-                            invisible="state in ('finished', 'cancelled')" confirm="Annuler cette session?"/>
+                            invisible="state in ('finished', 'cancelled')" confirm="Annuler cette session?"
+                            help="Annule définitivement la session"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,ready,running,finished"/>
                 </header>
                 <sheet>
@@ -57,7 +70,7 @@
                         <button name="%(action_bible_game_backend)d" type="action" class="oe_stat_button" 
                                 icon="fa-gamepad" invisible="state not in ('ready', 'running', 'paused')"
                                 context="{'default_session_id': active_id}">
-                            <span class="o_stat_text">Jouer</span>
+                            <span class="o_stat_text">🎮 Jouer</span>
                         </button>
                         <button class="oe_stat_button" type="object" name="action_view_answers" icon="fa-list-alt"
                                 invisible="total_answers == 0">
@@ -67,122 +80,167 @@
                     
                     <!-- Alerte si pas assez de versets -->
                     <div class="alert alert-warning" role="alert" invisible="available_verse_count >= question_count or state != 'draft'">
-                        <strong>⚠️ Attention:</strong> Seulement <field name="available_verse_count" readonly="1"/> versets disponibles pour <field name="question_count" readonly="1"/> questions demandées.
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        <strong>⚠️ Attention:</strong> Seulement <field name="available_verse_count" readonly="1" class="oe_inline fw-bold"/> versets disponibles pour <field name="question_count" readonly="1" class="oe_inline fw-bold"/> questions demandées.
                         Ajustez les filtres ou réduisez le nombre de questions.
                     </div>
                     
                     <div class="oe_title">
-                        <label for="name"/>
+                        <label for="name" string="Nom de la session"/>
                         <h1>
-                            <field name="name" placeholder="Nom de la session" class="text-break"/>
+                            <field name="name" placeholder="Ex: Quiz du dimanche, Concours biblique..." 
+                                   required="1" class="text-break"/>
                         </h1>
-                        <div class="d-flex align-items-center gap-2 mt-2">
-                            <span class="badge bg-primary fs-5">
+                        <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
+                            <span class="badge bg-primary fs-5 font-monospace">
                                 <i class="fa fa-key me-1"/> Code: <field name="code" readonly="1" class="fw-bold"/>
                             </span>
-                            <field name="game_mode" widget="badge" decoration-info="game_mode == 'solo'" decoration-success="game_mode == 'team'"/>
+                            <field name="game_mode" widget="badge" 
+                                   decoration-info="game_mode == 'solo'" 
+                                   decoration-success="game_mode == 'team'"/>
                         </div>
                     </div>
                     
                     <group>
                         <group string="⚙️ Configuration">
-                            <field name="difficulty_id" options="{'no_create': True, 'no_open': True}" 
-                                   readonly="state not in ('draft',)"/>
-                            <field name="game_mode" readonly="state not in ('draft',)" widget="radio"/>
-                            <field name="question_count" readonly="state not in ('draft',)"/>
-                            <field name="time_per_question" widget="integer" readonly="state not in ('draft', 'ready')"/>
-                            <field name="sound_enabled" widget="boolean_toggle"/>
+                            <field name="difficulty_id" required="1"
+                                   options="{'no_create': True, 'no_open': True}" 
+                                   readonly="state not in ('draft',)"
+                                   placeholder="Sélectionner un niveau..."
+                                   help="Le niveau de difficulté détermine les points et le temps par question"/>
+                            <field name="game_mode" readonly="state not in ('draft',)" widget="radio"
+                                   help="Solo: chaque joueur joue individuellement. Équipe: les joueurs sont regroupés en équipes"/>
+                            <field name="question_count" readonly="state not in ('draft',)" widget="integer"
+                                   help="Nombre de questions qui seront générées"/>
+                            <field name="time_per_question" widget="integer" readonly="state not in ('draft', 'ready')"
+                                   help="Temps accordé pour répondre à chaque question (en secondes)"/>
+                            <field name="sound_enabled" widget="boolean_toggle"
+                                   help="Activer/désactiver les effets sonores"/>
                         </group>
                         <group string="🏆 Points">
-                            <field name="points_correct"/>
-                            <field name="points_partial"/>
-                            <field name="points_to_win"/>
+                            <field name="points_correct" widget="integer" readonly="1"
+                                   help="Points gagnés pour une réponse complètement correcte"/>
+                            <field name="points_partial" widget="integer" readonly="1"
+                                   help="Points gagnés pour une réponse partiellement correcte"/>
+                            <field name="points_to_win" widget="integer"
+                                   help="Nombre de points nécessaires pour gagner (0 = pas de limite)"/>
                         </group>
                     </group>
                     
                     <notebook>
                         <page string="📚 Filtres des versets" name="filters">
+                            <div class="alert alert-info mb-3" role="alert" invisible="state != 'draft'">
+                                <i class="fa fa-info-circle me-2"/>
+                                Configurez les filtres pour sélectionner les versets qui seront utilisés pour les questions.
+                            </div>
                             <group>
-                                <group string="Source">
-                                    <field name="testament_filter" widget="radio" readonly="state not in ('draft',)"/>
+                                <group string="📖 Source">
+                                    <field name="testament_filter" widget="radio" readonly="state not in ('draft',)"
+                                           help="Filtrer par testament"/>
                                     <field name="book_ids" widget="many2many_tags" 
-                                           options="{'color_field': 'color'}" readonly="state not in ('draft',)"/>
+                                           options="{'color_field': 'color', 'no_create': True}" 
+                                           readonly="state not in ('draft',)"
+                                           placeholder="Tous les livres si vide..."
+                                           help="Limiter aux livres sélectionnés (vide = tous)"/>
                                 </group>
-                                <group string="Plage de chapitres">
+                                <group string="📑 Plage de chapitres">
                                     <label for="chapter_from" string="Du chapitre"/>
-                                    <div class="d-flex gap-2">
-                                        <field name="chapter_from" class="oe_inline" readonly="state not in ('draft',)"/>
-                                        <span class="align-self-center">au</span>
-                                        <field name="chapter_to" class="oe_inline" readonly="state not in ('draft',)"/>
+                                    <div class="d-flex gap-2 align-items-center">
+                                        <field name="chapter_from" class="oe_inline" readonly="state not in ('draft',)" widget="integer"/>
+                                        <span class="align-self-center fw-bold">au</span>
+                                        <field name="chapter_to" class="oe_inline" readonly="state not in ('draft',)" widget="integer"/>
                                     </div>
-                                    <field name="available_verse_count" string="Versets disponibles" readonly="1"/>
+                                    <field name="available_verse_count" string="📊 Versets disponibles" readonly="1"
+                                           class="fw-bold text-primary"
+                                           help="Nombre de versets correspondant aux filtres"/>
                                 </group>
                             </group>
                             <group string="📖 Versets spécifiques (optionnel)" invisible="state != 'draft'">
-                                <field name="verse_ids" widget="many2many_tags" options="{'limit': 50}" nolabel="1"/>
+                                <field name="verse_ids" widget="many2many_tags" 
+                                       options="{'limit': 50, 'no_create': True}" nolabel="1"
+                                       placeholder="Laisser vide pour utiliser les filtres ci-dessus..."
+                                       help="Sélectionner manuellement des versets spécifiques"/>
                             </group>
                         </page>
                         
                         <page string="👥 Équipes" name="teams" invisible="game_mode != 'team'">
                             <div class="alert alert-info" role="alert" invisible="session_team_ids">
-                                <i class="fa fa-info-circle"/> Ajoutez au moins 2 équipes pour le mode équipe.
+                                <i class="fa fa-info-circle me-2"/> 
+                                Ajoutez au moins 2 équipes pour le mode équipe.
                             </div>
                             <field name="session_team_ids">
-                                <tree editable="bottom">
-                                    <field name="team_id" options="{'no_create_edit': True}"/>
-                                    <field name="player_ids" widget="many2many_tags"/>
-                                    <field name="score" readonly="1" sum="Total"/>
-                                    <field name="accuracy" readonly="1" widget="progressbar"/>
-                                    <field name="is_winner" readonly="1" widget="boolean_toggle"/>
+                                <tree editable="bottom" decoration-success="is_winner">
+                                    <field name="team_id" options="{'no_create_edit': True}" required="1"
+                                           placeholder="Sélectionner une équipe..."/>
+                                    <field name="player_ids" widget="many2many_tags" 
+                                           options="{'no_create_edit': True}"
+                                           placeholder="Joueurs de l'équipe..."/>
+                                    <field name="score" readonly="1" sum="Total" widget="integer" string="⭐ Score"/>
+                                    <field name="accuracy" readonly="1" widget="progressbar" string="✅ Précision"/>
+                                    <field name="is_winner" readonly="1" widget="boolean" string="🏆 Gagnant"/>
                                 </tree>
                             </field>
                         </page>
                         
                         <page string="🎮 Joueurs" name="players" invisible="game_mode != 'solo'">
-                            <field name="player_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <div class="alert alert-info mb-3" role="alert" invisible="player_ids">
+                                <i class="fa fa-info-circle me-2"/>
+                                Ajoutez les joueurs qui participeront à cette session.
+                            </div>
+                            <field name="player_ids" widget="many2many_tags" 
+                                   options="{'color_field': 'color', 'no_create_edit': True}"
+                                   placeholder="Sélectionner des joueurs..."/>
                         </page>
                         
                         <page string="❓ Questions" name="questions" badge="questions_generated">
                             <div class="alert alert-secondary" role="alert" invisible="question_ids">
-                                <i class="fa fa-info-circle"/> Les questions seront générées lors de la préparation de la session.
+                                <i class="fa fa-info-circle me-2"/> 
+                                Les questions seront générées lors de la préparation de la session.
+                                <br/>
+                                <span class="text-muted">Cliquez sur "🎯 Préparer" pour générer les questions.</span>
                             </div>
                             <field name="question_ids" readonly="1">
-                                <tree decoration-success="is_answered" create="0" delete="0">
-                                    <field name="sequence" string="#"/>
-                                    <field name="verse_id"/>
+                                <tree decoration-success="is_answered" 
+                                      decoration-muted="not is_answered"
+                                      create="0" delete="0">
+                                    <field name="sequence" string="#" widget="integer"/>
+                                    <field name="verse_id" string="📖 Verset"/>
                                     <field name="correct_book_id" string="Livre"/>
-                                    <field name="correct_chapter" string="Ch."/>
-                                    <field name="correct_verse" string="V."/>
-                                    <field name="is_answered" widget="boolean_toggle" readonly="1"/>
-                                    <field name="answer_count" string="Réponses"/>
-                                    <field name="correct_answer_count" string="Correctes"/>
+                                    <field name="correct_chapter" string="Ch." widget="integer"/>
+                                    <field name="correct_verse" string="V." widget="integer"/>
+                                    <field name="is_answered" string="✅ Répondu" widget="boolean"/>
+                                    <field name="answer_count" string="📝 Réponses" widget="integer"/>
+                                    <field name="correct_answer_count" string="✅ Correctes" widget="integer"/>
                                 </tree>
                             </field>
                         </page>
                         
                         <page string="📊 Statistiques" name="stats">
                             <group>
-                                <group string="Progression">
-                                    <field name="current_question_index"/>
-                                    <field name="questions_generated" string="Total questions"/>
-                                    <field name="progress_percent" widget="progressbar"/>
+                                <group string="📈 Progression">
+                                    <field name="current_question_index" readonly="1" widget="integer"
+                                           help="Numéro de la question actuelle"/>
+                                    <field name="questions_generated" string="Total questions" readonly="1" widget="integer"/>
+                                    <field name="progress_percent" widget="progressbar" readonly="1"/>
                                 </group>
-                                <group string="Résultats">
-                                    <field name="total_answers"/>
-                                    <field name="correct_answers"/>
-                                    <field name="accuracy_rate" widget="progressbar"/>
+                                <group string="🎯 Résultats">
+                                    <field name="total_answers" readonly="1" widget="integer"
+                                           help="Nombre total de réponses données"/>
+                                    <field name="correct_answers" readonly="1" widget="integer"
+                                           help="Nombre de réponses correctes"/>
+                                    <field name="accuracy_rate" widget="progressbar" readonly="1"/>
                                 </group>
                             </group>
                             <group>
-                                <group string="Timing">
-                                    <field name="start_time" readonly="1"/>
-                                    <field name="end_time" readonly="1"/>
-                                    <field name="duration_display" string="Durée effective"/>
-                                    <field name="total_pause_duration" string="Temps de pause (sec)"/>
+                                <group string="⏱️ Timing">
+                                    <field name="start_time" readonly="1" widget="datetime"/>
+                                    <field name="end_time" readonly="1" widget="datetime"/>
+                                    <field name="duration_display" string="Durée effective" readonly="1"/>
+                                    <field name="total_pause_duration" string="Temps de pause (sec)" readonly="1" widget="integer"/>
                                 </group>
-                                <group string="Informations">
+                                <group string="ℹ️ Informations">
                                     <field name="created_by_id" readonly="1"/>
-                                    <field name="create_date" readonly="1"/>
+                                    <field name="create_date" readonly="1" widget="datetime"/>
                                 </group>
                             </group>
                         </page>
@@ -202,32 +260,42 @@
         <field name="name">bible.game.session.search</field>
         <field name="model">bible.game.session</field>
         <field name="arch" type="xml">
-            <search>
-                <field name="name"/>
-                <field name="code"/>
-                <field name="created_by_id"/>
+            <search string="Rechercher des sessions">
+                <field name="name" string="Nom" filter_domain="[('name', 'ilike', self)]"/>
+                <field name="code" string="Code d'accès"/>
+                <field name="created_by_id" string="Créateur"/>
                 <field name="difficulty_id"/>
                 <separator/>
-                <filter name="my_sessions" string="Mes sessions" domain="[('created_by_id', '=', uid)]"/>
+                <filter name="my_sessions" string="👤 Mes sessions" 
+                        domain="[('created_by_id', '=', uid)]" icon="fa-user"/>
                 <separator/>
-                <filter name="draft" string="Brouillon" domain="[('state', '=', 'draft')]"/>
-                <filter name="ready" string="Prêtes" domain="[('state', '=', 'ready')]"/>
-                <filter name="running" string="En cours" domain="[('state', '=', 'running')]"/>
-                <filter name="paused" string="En pause" domain="[('state', '=', 'paused')]"/>
-                <filter name="finished" string="Terminées" domain="[('state', '=', 'finished')]"/>
-                <filter name="cancelled" string="Annulées" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="draft" string="📝 Brouillon" domain="[('state', '=', 'draft')]"/>
+                <filter name="ready" string="🎯 Prêtes" domain="[('state', '=', 'ready')]"/>
+                <filter name="running" string="▶️ En cours" domain="[('state', '=', 'running')]"/>
+                <filter name="paused" string="⏸️ En pause" domain="[('state', '=', 'paused')]"/>
+                <filter name="finished" string="✅ Terminées" domain="[('state', '=', 'finished')]"/>
+                <filter name="cancelled" string="❌ Annulées" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
-                <filter name="solo" string="Mode Solo" domain="[('game_mode', '=', 'solo')]"/>
-                <filter name="team" string="Mode Équipe" domain="[('game_mode', '=', 'team')]"/>
+                <filter name="active_games" string="🎮 Jeux actifs" 
+                        domain="[('state', 'in', ('ready', 'running', 'paused'))]"/>
                 <separator/>
-                <filter name="today" string="Aujourd'hui" domain="[('create_date', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
-                <filter name="this_week" string="Cette semaine" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)))]"/>
-                <group expand="0" string="Grouper par">
+                <filter name="solo" string="🎮 Mode Solo" domain="[('game_mode', '=', 'solo')]"/>
+                <filter name="team" string="👥 Mode Équipe" domain="[('game_mode', '=', 'team')]"/>
+                <separator/>
+                <filter name="today" string="📅 Aujourd'hui" 
+                        domain="[('create_date', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <filter name="this_week" string="📅 Cette semaine" 
+                        domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)))]"/>
+                <filter name="this_month" string="📅 Ce mois" 
+                        domain="[('create_date', '>=', (context_today().replace(day=1)))]"/>
+                <separator/>
+                <group expand="1" string="Grouper par">
                     <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Mode" name="group_mode" context="{'group_by': 'game_mode'}"/>
                     <filter string="Difficulté" name="group_difficulty" context="{'group_by': 'difficulty_id'}"/>
                     <filter string="Créateur" name="group_creator" context="{'group_by': 'created_by_id'}"/>
                     <filter string="Date" name="group_date" context="{'group_by': 'create_date:day'}"/>
+                    <filter string="Mois" name="group_month" context="{'group_by': 'create_date:month'}"/>
                 </group>
             </search>
         </field>
@@ -259,27 +327,30 @@
                                             <field name="name"/>
                                         </strong>
                                     </div>
-                                    <span class="badge bg-primary fs-6">
-                                        <field name="code"/>
+                                    <span class="badge bg-primary fs-6 font-monospace" title="Code d'accès">
+                                        🔑 <field name="code"/>
                                     </span>
                                 </div>
                                 <div class="o_kanban_record_body mt-2">
-                                    <div class="d-flex gap-2 mb-2">
+                                    <div class="d-flex gap-2 mb-2 flex-wrap">
                                         <span t-attf-class="badge #{record.game_mode.raw_value == 'solo' ? 'bg-info' : 'bg-success'}">
                                             <t t-if="record.game_mode.raw_value == 'solo'">🎮 Solo</t>
                                             <t t-else="">👥 Équipe</t>
                                         </span>
                                         <span class="badge bg-secondary">
-                                            <field name="difficulty_id"/>
+                                            🎯 <field name="difficulty_id"/>
                                         </span>
                                     </div>
-                                    <div class="d-flex justify-content-between text-muted small">
-                                        <span><i class="fa fa-question-circle"/> <field name="questions_generated"/> questions</span>
-                                        <span><i class="fa fa-check-circle"/> <field name="accuracy_rate"/>%</span>
+                                    <div class="d-flex justify-content-between text-muted small mb-2">
+                                        <span title="Questions"><i class="fa fa-question-circle me-1"/> <field name="questions_generated"/> questions</span>
+                                        <span title="Taux de réussite"><i class="fa fa-check-circle me-1"/> <field name="accuracy_rate"/>%</span>
                                     </div>
-                                    <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress" style="height: 8px;" title="Progression">
                                         <div class="progress-bar bg-success" role="progressbar" 
                                              t-attf-style="width: #{record.progress_percent.raw_value}%"/>
+                                    </div>
+                                    <div class="text-muted small text-end mt-1">
+                                        <field name="progress_percent"/>% complété
                                     </div>
                                 </div>
                                 <div class="o_kanban_record_bottom mt-2">
@@ -307,13 +378,14 @@
         <field name="context">{'search_default_my_sessions': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créer une nouvelle session de jeu biblique
+                🎮 Créer une nouvelle session de jeu biblique
             </p>
             <p>
-                Configurez les paramètres, préparez les questions et lancez une partie passionnante !
+                Configurez les paramètres, préparez les questions et lancez une partie passionnante!
             </p>
             <p class="text-muted">
-                <i class="fa fa-lightbulb-o"/> Conseil: Commencez par importer la Bible si ce n'est pas encore fait.
+                <i class="fa fa-lightbulb-o me-1"/> 
+                <strong>Conseil:</strong> Commencez par importer la Bible si ce n'est pas encore fait.
             </p>
         </field>
     </record>

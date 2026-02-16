@@ -9,9 +9,11 @@ class GameAnswer(models.Model):
     _description = 'Réponse du joueur'
     _order = 'create_date desc'
 
-    question_id = fields.Many2one('bible.game.question', string='Question', required=True, ondelete='cascade', index=True)
+    question_id = fields.Many2one('bible.game.question', string='Question', ondelete='cascade', index=True)
     player_id = fields.Many2one('bible.game.player', string='Joueur', required=True, ondelete='cascade', index=True)
     team_session_id = fields.Many2one('bible.game.session.team', string='Équipe (session)', ondelete='set null')
+    is_offline = fields.Boolean(string='Réponse hors ligne', default=False, index=True)
+    offline_id = fields.Char(string='ID hors ligne', index=True)
     
     # Réponse donnée
     book_id = fields.Many2one('bible.book', string='Livre répondu')
@@ -34,10 +36,15 @@ class GameAnswer(models.Model):
     difficulty_code = fields.Selection(related='session_id.difficulty_id.code', store=True)
     correct_book_id = fields.Many2one(related='question_id.correct_book_id', store=True)
     correct_reference = fields.Char(related='question_id.correct_reference', store=True)
+    
+    # Champ pour stocker le code de difficulté hors ligne quand question_id est vide
+    offline_difficulty = fields.Char(string='Difficulté hors ligne')
 
     _sql_constraints = [
         ('player_question_unique', 'UNIQUE(player_id, question_id)', 
          'Un joueur ne peut répondre qu\'une seule fois à chaque question!'),
+        ('offline_unique', 'UNIQUE(player_id, offline_id)',
+         'Ce score hors ligne a déjà été synchronisé!'),
     ]
 
     @api.constrains('response_time')

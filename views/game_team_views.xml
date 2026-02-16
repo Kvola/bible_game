@@ -5,14 +5,69 @@
         <field name="name">bible.game.team.tree</field>
         <field name="model">bible.game.team</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-muted="not active" 
+                  decoration-success="win_rate >= 70"
+                  decoration-info="win_rate >= 50 and win_rate &lt; 70"
+                  default_order="total_points desc">
+                <field name="name" string="🏅 Équipe"/>
+                <field name="color" widget="color_picker" string="🎨"/>
+                <field name="player_count" string="👥 Joueurs" widget="integer"/>
+                <field name="total_points" string="⭐ Points" widget="integer"/>
+                <field name="total_games" string="🎮 Parties" widget="integer"/>
+                <field name="total_wins" string="🏆 Victoires" widget="integer"/>
+                <field name="win_rate" widget="progressbar" string="📈 Taux de victoire"/>
+                <field name="active" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_game_team_kanban" model="ir.ui.view">
+        <field name="name">bible.game.team.kanban</field>
+        <field name="model">bible.game.team</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
                 <field name="name"/>
+                <field name="color"/>
                 <field name="player_count"/>
                 <field name="total_points"/>
-                <field name="total_games"/>
                 <field name="total_wins"/>
-                <field name="win_rate" widget="progressbar"/>
-            </tree>
+                <field name="win_rate"/>
+                <field name="image"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click" t-attf-style="border-left: 4px solid #{record.color.raw_value || '#6c757d'};">
+                            <div class="o_kanban_image">
+                                <field name="image" widget="image"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title fs-5">
+                                    🏅 <field name="name"/>
+                                </strong>
+                                <div class="text-muted small mt-1">
+                                    <i class="fa fa-users me-1"/>
+                                    <field name="player_count"/> joueurs
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge bg-primary me-1">
+                                        <i class="fa fa-star me-1"/><field name="total_points"/> pts
+                                    </span>
+                                    <span class="badge bg-success">
+                                        🏆 <field name="total_wins"/> victoires
+                                    </span>
+                                </div>
+                                <div class="progress mt-2" style="height: 6px;" title="Taux de victoire">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         t-attf-style="width: #{record.win_rate.raw_value}%"/>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    <field name="win_rate" widget="float" digits="[14,0]"/>% de victoires
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -23,32 +78,55 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <field name="image" widget="image" class="oe_avatar"/>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image'}"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_members"
+                                icon="fa-users" invisible="player_count == 0">
+                            <field name="player_count" string="Joueurs" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_history"
+                                icon="fa-gamepad" invisible="total_games == 0">
+                            <field name="total_games" string="Parties" widget="statinfo"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
+                        <label for="name" string="Nom de l'équipe"/>
                         <h1>
-                            <field name="name" placeholder="Nom de l'équipe"/>
+                            <field name="name" placeholder="Ex: Les Champions, Team Alpha..." required="1" class="text-break"/>
                         </h1>
                     </div>
                     <group>
-                        <group>
-                            <field name="color" widget="color"/>
-                            <field name="description"/>
-                            <field name="active"/>
+                        <group string="🎨 Apparence">
+                            <field name="color" widget="color_picker"
+                                   help="Couleur de l'équipe pour l'identification visuelle"/>
+                            <field name="active" widget="boolean_toggle"/>
                         </group>
-                        <group>
-                            <field name="total_points"/>
-                            <field name="total_games"/>
-                            <field name="total_wins"/>
-                            <field name="win_rate" widget="progressbar"/>
+                        <group string="📊 Statistiques">
+                            <field name="total_points" readonly="1" widget="integer" class="fw-bold text-primary"/>
+                            <field name="total_games" readonly="1" widget="integer"/>
+                            <field name="total_wins" readonly="1" widget="integer"/>
+                            <field name="win_rate" widget="progressbar" readonly="1"/>
                         </group>
                     </group>
+                    <group string="📝 Description">
+                        <field name="description" nolabel="1" widget="text"
+                               placeholder="Décrivez votre équipe, sa devise, ses objectifs..."/>
+                    </group>
                     <notebook>
-                        <page string="Joueurs" name="players">
+                        <page string="👥 Joueurs" name="players" badge="player_count">
+                            <div class="alert alert-info mb-3" role="alert" invisible="player_ids">
+                                <i class="fa fa-info-circle me-2"/>
+                                Aucun joueur dans cette équipe. Ajoutez des joueurs pour former votre équipe!
+                            </div>
                             <field name="player_ids">
-                                <tree>
-                                    <field name="name"/>
-                                    <field name="total_points"/>
-                                    <field name="accuracy_rate"/>
+                                <tree decoration-success="rank == 'master'" 
+                                      decoration-info="rank == 'expert'"
+                                      create="0">
+                                    <field name="name" string="👤 Joueur"/>
+                                    <field name="rank" widget="badge" string="Rang"/>
+                                    <field name="total_points" string="⭐ Points" widget="integer"/>
+                                    <field name="accuracy_rate" widget="progressbar" string="✅ Précision"/>
                                 </tree>
                             </field>
                         </page>
@@ -58,14 +136,47 @@
         </field>
     </record>
 
+    <!-- Search View -->
+    <record id="view_game_team_search" model="ir.ui.view">
+        <field name="name">bible.game.team.search</field>
+        <field name="model">bible.game.team</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher des équipes">
+                <field name="name" string="Nom" filter_domain="[('name', 'ilike', self)]"/>
+                <separator/>
+                <filter name="with_players" string="Avec joueurs" domain="[('player_count', '>', 0)]"/>
+                <filter name="without_players" string="Sans joueurs" domain="[('player_count', '=', 0)]"/>
+                <separator/>
+                <filter name="winners" string="🏆 Plus de 50% victoires" domain="[('win_rate', '>=', 50)]"/>
+                <filter name="top_teams" string="⭐ Équipes d'élite (70%+)" domain="[('win_rate', '>=', 70)]"/>
+                <separator/>
+                <filter name="active" string="Actives" domain="[('active', '=', True)]"/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <separator/>
+                <group expand="1" string="Grouper par">
+                    <filter string="Nombre de joueurs" name="group_players" context="{'group_by': 'player_count'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <!-- Action -->
     <record id="action_game_team" model="ir.actions.act_window">
         <field name="name">Équipes</field>
         <field name="res_model">bible.game.team</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_game_team_search"/>
+        <field name="context">{'search_default_active': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créer une nouvelle équipe
+                🏅 Créer une nouvelle équipe
+            </p>
+            <p>
+                Formez des équipes pour des compétitions passionnantes entre joueurs!
+            </p>
+            <p class="text-muted">
+                <i class="fa fa-lightbulb-o me-1"/> 
+                Conseil: Créez au moins 2 équipes pour le mode de jeu "Équipe".
             </p>
         </field>
     </record>

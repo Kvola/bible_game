@@ -32,3 +32,5 @@ access_game_answer_user,bible.game.answer.user,model_bible_game_answer,group_bib
 access_game_answer_manager,bible.game.answer.manager,model_bible_game_answer,group_bible_game_manager,1,1,1,1
 access_game_config_manager,bible.game.config.manager,model_bible_game_config,group_bible_game_manager,1,1,1,1
 access_import_wizard_manager,bible.import.wizard.manager,model_bible_import_wizard,group_bible_game_manager,1,1,1,1
+access_player_token_public,bible.game.player.token.public,model_bible_game_player_token,,1,1,1,0
+access_player_token_manager,bible.game.player.token.manager,model_bible_game_player_token,group_bible_game_manager,1,1,1,1
